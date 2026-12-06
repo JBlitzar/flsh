@@ -23,7 +23,9 @@ PWM dimming? hahaha you can source and solder a different sense resistor to get 
 
 2x21700 to `VIN` / `GND` on the boost board, then `LED+` / `LED-` on the boost board to `VCC` / `GND` on the emitter board.
 
-As you can tell, this is, for the moment, mostly the bones of a flashlight (ie the PCBs) rather than an actual assembly.
+When the EN testpoint is pulled to gnd, the boost converter is disabled and iq is under 100ma. You can put a switch between EN and GND. 
+
+As you can tell, this is, for the moment, mostly the bones of a flashlight (ie the PCBs) rather than an actual assembly. I have the CAD files, and I'll upload them soon™
 
 ## Schematics
 
@@ -68,6 +70,10 @@ As you can tell, this is, for the moment, mostly the bones of a flashlight (ie t
 ## On safety
 
 It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. Get a heat sink to stick on the back and use thermal paste. If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol)
+
+Also you probably shouldn't leave it running for more than a minute continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
+
+If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. 
 
 Keep the power disconnected when you store it because uhm the EN pull-down switch is enabled when it's open.
 
