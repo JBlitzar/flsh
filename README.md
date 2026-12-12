@@ -53,7 +53,8 @@ Okay, so you want to actually build this thing.
 - Solder an XT60 male to VIN (preferably the rectangular rather than circular test pad) and GND.
 - XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. use thick wires. Electrical tape can hold your 2S battery "pack" together.
 - Put the batteries in the tube! Tube is wide enough to hold the batteries longways and the wire on the side.
-- Congratulations! SOP is: high-current swith off, plug in XT60, high current switch on. The opposite to turn it off (don't plug xt60s live)
+- Screw the tube to the other four holes offset by 45° on the boost front/back with the spacers. Nuts on the other side of course. 
+- Congratulations! SOP is: high-current switch off, plug in XT60, high current switch on. The opposite to turn it off (don't plug xt60s live)
 
 ## Schematics
 
@@ -95,13 +96,19 @@ Okay, so you want to actually build this thing.
   </tr>
 </table>
 
-## On safety
+## On safety / potential mods
 
 It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. Get a heat sink to stick on the back and use thermal paste. If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol)
 
 Also you probably shouldn't leave it running for more than a minute continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
 If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
+
+I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time. 
+
+Practice standard liion safety measures. 
+
+You could probably order a cheap 5A 2S BMS module and wire it up if you wanted. The user-facing topology I give to you is pretty simple. 
 
 Keep the XT60 disconnected when you store it.
 
