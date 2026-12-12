@@ -12,7 +12,7 @@ Some features:
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A
 - 21° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
 - actually the size of a normal flashlight unlike SOME high-powered flashlights
-- very impressive if you make one because it's kind of hard to make. You can definitely make it in less than two months in your free time.
+- very impressive if you make one because it's kind of hard to make.
 - ~~unsealed enclosure not suitable for rugged use~~ diy aesthetic with exposed electronics!
 - ~~random stuff screws together~~ modular design™
 - ~~obviously designed incrementally rather than all at once as a system~~ modular design™
@@ -24,6 +24,7 @@ Some features:
   - thing vaporizer
   - paperweight
   - person eyeball hurter
+- you can show it to all of your friends!
 
 [^1] see the safety section
 
@@ -207,10 +208,10 @@ Look, it's under $50 !
 
 ## Disclaimers
 
-see LICENSE. This is presented "as-is", everything's at your own risk.
+see LICENSE. This is presented "as-is." Everything's at your own risk.
 
-Level 2 photobiological hazard.
+Mostly rohs I think? But don't count on it.
+
+Risk Group 2 photobiological hazard:
 
 CAUTION Possibly hazardous optical radiation emitted from this product. Do not stare at operating lamp. May be harmful to the eye.
-
-Mostly rohs I think?
