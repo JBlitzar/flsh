@@ -12,7 +12,7 @@ Some features:
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A
 - 60° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
 - actually the size of a normal flashlight unlike SOME high-powered flashlights
-- very impressive if you make one because it's kind of hard to make. You can definitely make it in less than two months in your free time. 
+- very impressive if you make one because it's kind of hard to make. You can definitely make it in less than two months in your free time.
 - ~~unsealed enclosure not suitable for rugged use~~ diy aesthetic with exposed electronics!
 - ~~random stuff screws together~~ modular design™
 - ~~obviously designed incrementally rather than all at once as a system~~ modular design™
@@ -27,7 +27,6 @@ Some features:
 
 [^1] see the safety section
 
-
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five passives to work! I evaluated a lot of different designs, see [planning](planning/).
 
 In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to low" on lumens. But really, I thought this was more reasonable than most CoB solutions.
@@ -36,7 +35,7 @@ You might be wondering why they are in series. This is to prevent thermal runawa
 
 PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
 
-You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing. 
+You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing.
 
 ## How to use?
 
@@ -72,7 +71,7 @@ Okay, so you want to actually build this thing.
 - Solder an XT60 male to VIN (preferably the rectangular rather than circular test pad) and GND.
 - XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. use thick wires. Electrical tape can hold your 2S battery "pack" together.
 - Put the batteries in the tube! Tube is wide enough to hold the batteries longways and the wire on the side.
-- Screw the tube to the other four holes offset by 45° on the boost front/back with the spacers. Nuts on the other side of course. 
+- Screw the tube to the other four holes offset by 45° on the boost front/back with the spacers. Nuts on the other side of course.
 - Congratulations! SOP is: high-current switch off, plug in XT60, high current switch on. The opposite to turn it off (don't plug xt60s live)
 
 ## Schematics
@@ -123,13 +122,13 @@ Also you probably shouldn't leave it running for more than a minute continuously
 
 If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
 
-I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time. 
+I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
 
-Practice standard liion safety measures. 
+Practice standard liion safety measures.
 
-This enclosure is not ruggedized. The electronics are exposed. It's pretty obvious, but it can't go in the rain. 
+This enclosure is not ruggedized. The electronics are exposed. It's pretty obvious, but it can't go in the rain.
 
-You could probably order a cheap 5A 2S BMS module and wire it up if you wanted. The user-facing topology I give to you is pretty simple. 
+You could probably order a cheap 5A 2S BMS module and wire it up if you wanted. The user-facing topology I give to you is pretty simple.
 
 Keep the XT60 disconnected when you store it.
 
@@ -167,19 +166,20 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts
 
 ## Overall BOM
 
-| Item                | Link                                                                         | Extended Cost | Notes                                         |
-| ------------------- | ---------------------------------------------------------------------------- | ------------- | --------------------------------------------- |
-| 10x LEDs (MOQ)      | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                               |
-| LED PCB             | N/A                                                                          | 2.44          |                                               |
-| Boost components    | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers   |
-| LCSC shipping       | N/A                                                                          | 8             |                                               |
-| JLC shipping        | N/A                                                                          | 3.3           |                                               |
-| heat sink           | flea market                                                                  | 0             | lol                                           |
-| thermal paste       | friend                                                                       | 0             | lol                                           |
-| 2x matched 5A 21700 | friend                                                                       | 0             | lol                                           |
-| MIRELLA optic       | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want. |
-|                     |                                                                              |               |                                               |
-| Total               |                                                                              | 48.89         |                                               |
+| Item                                    | Link                                                                         | Extended Cost | Notes                                         |
+| --------------------------------------- | ---------------------------------------------------------------------------- | ------------- | --------------------------------------------- |
+| 10x LEDs (MOQ)                          | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                               |
+| LED PCB                                 | N/A                                                                          | 2.44          |                                               |
+| Boost components                        | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers   |
+| LCSC shipping                           | N/A                                                                          | 8             |                                               |
+| JLC shipping                            | N/A                                                                          | 3.3           |                                               |
+| heat sink                               | flea market                                                                  | 0             | lol                                           |
+| thermal paste                           | friend                                                                       | 0             | lol                                           |
+| 2x matched 5A 21700                     | friend                                                                       | 0             | lol                                           |
+| MIRELLA optic                           | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want. |
+| misc connectors and switches (xt60 etc) | N/A                                                                          | 0             | already own                                   |
+|                                         |                                                                              |               |                                               |
+| Total                                   |                                                                              | 48.89         |                                               |
 
 Look, it's under $50 !
 
