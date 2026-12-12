@@ -77,17 +77,17 @@ Okay, so you want to actually build this thing.
 
 ## Schematics
 
-[Interactive unified viewer](https://hurt-xi.vercel.app/?repo=https%3A%2F%2Fgithub.com%2Fjblitzar%2Fflsh)
+[Interactive unified viewer](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)
 
 ### flsh boost
 
-[View on KiCanvas](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2FJBlitzar%2Fflsh%2Ftree%2Fmain%2FPCB%2Fflsh)
+[View online](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)
 
 ![](doc/flsh_boost_schematic.svg)
 
 ### flsh led
 
-[View on KiCanvas](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2FJBlitzar%2Fflsh%2Ftree%2Fmain%2FPCB%2Fflsh)
+[View on KiCanvas](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)
 
 ![](doc/flsh_led_schematic.svg)
 
@@ -95,7 +95,7 @@ Okay, so you want to actually build this thing.
 
 ### flsh boost
 
-[View on KiCanvas](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2FJBlitzar%2Fflsh%2Ftree%2Fmain%2FPCB%2Fflsh) | [View iBOM](https://htmlpreview.github.io/?https://github.com/JBlitzar/flsh/blob/main/PCB/flsh/bom/ibom.html) (or open `PCB/flsh/bom/ibom.html` locally)
+[View on KiCanvas](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0) | [View iBOM](https://htmlpreview.github.io/?https://github.com/JBlitzar/flsh/blob/main/PCB/flsh/bom/ibom.html) (or open `PCB/flsh/bom/ibom.html` locally)
 
 <table>
   <tr>
@@ -106,7 +106,7 @@ Okay, so you want to actually build this thing.
 
 ### flsh led
 
-[View on KiCanvas](https://kicanvas.org/?repo=https%3A%2F%2Fgithub.com%2FJBlitzar%2Fflsh%2Ftree%2Fmain%2FPCB%2Fflsh)
+[View on KiCanvas](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)
 
 <table>
   <tr>
