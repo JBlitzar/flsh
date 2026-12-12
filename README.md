@@ -10,7 +10,7 @@ Some features:
 
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A
-- 60° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
+- 21° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
 - actually the size of a normal flashlight unlike SOME high-powered flashlights
 - very impressive if you make one because it's kind of hard to make. You can definitely make it in less than two months in your free time.
 - ~~unsealed enclosure not suitable for rugged use~~ diy aesthetic with exposed electronics!
@@ -59,7 +59,7 @@ Okay, so you want to actually build this thing.
 - "new tube"
 - "spacer"
 - "screw spacers"
-- PLA should be fine, since I've engineered it such that none of the PLA touches the parts that get hot. You can do "0.2mm BBL@extra fine" if you want more detail on the knurling. Enable outer brim on the screw spacers for sure. Print the tube upside down with supports.
+- PLA should be fine, since I've designed it such that none of the PLA touches the parts that get hot. You can do "0.08mm BBL@extra fine" if you want more detail on the knurling. Enable outer brim on the screw spacers for sure. Print the tube upside down with supports.
 - Get some m3 screws and nuts. Put the boost front/back together, then put the screws in and add the nuts.
 - Put thermal paste + heat sink together.
 - Add nuts that the heatsink will sit on
@@ -204,3 +204,13 @@ Look, it's under $50 !
 | Designator                                           | Footprint                                               | Quantity | Value                             | LCSC Part # |
 | ---------------------------------------------------- | ------------------------------------------------------- | -------- | --------------------------------- | ----------- |
 | LED1, LED2, LED3, LED4, LED5, LED6, LED7, LED8, LED9 | LED-SMD_3P-L3.7-W3.7_GW-PUSTA1.PM-NAPD-XX510-1-1050-R18 | 9        | GW PUSTA1.PM-PBQB-XX52-1-1050-R18 | C46046287   |
+
+## Disclaimers
+
+see LICENSE. This is presented "as-is", everything's at your own risk.
+
+Level 2 photobiological hazard.
+
+CAUTION Possibly hazardous optical radiation emitted from this product. Do not stare at operating lamp. May be harmful to the eye.
+
+Mostly rohs I think?
