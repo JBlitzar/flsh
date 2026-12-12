@@ -17,15 +17,43 @@ In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to lo
 
 You might be wondering why they are in series. This is to prevent thermal runaway, where one LED uses slightly more current, which causes it to get hotter, which causes it to hog current slightly more, etc in a positive feedback loop. You can use ballast resistors. I just wired them in series and accepted the steep boost ratio.
 
-PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness.
+PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
 
 ## How to use?
 
 2x21700 to `VIN` / `GND` on the boost board, then `LED+` / `LED-` on the boost board to `VCC` / `GND` on the emitter board.
 
-When the EN testpoint is pulled to gnd, the boost converter is disabled and iq is under 100ma. You can put a switch between EN and GND. 
+When the EN testpoint is pulled to gnd, the boost converter is disabled and iq is under 100ma. You can put a switch between EN and GND.
 
-As you can tell, this is, for the moment, mostly the bones of a flashlight (ie the PCBs) rather than an actual assembly. I have the CAD files, and I'll upload them soon™
+## Reproducibility
+
+Okay, so you want to actually build this thing.
+
+- Order the BOM. You can combine JLC and LCSC orders (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping.
+- LED board is an MCPCB of course.
+- You don't need a stencil for the led board, but you'll probably want one for the boost board. Get custom size > 100x100mm to save on shipping.
+- Assemble the led + boost boards according to iBOM. oh also LED+ and LED- go to VCC/GND. pro tip: choose thick wires that fit through the holes in the PCB.
+- Go to the onshape link shared in `CAD/README.md`
+- Print the following parts:
+- "master sketch+led cover"
+- "boost cover"
+- "boost back cover"
+- "new tube"
+- "spacer"
+- "screw spacers"
+- PLA should be fine, since I've engineered it such that none of the PLA touches the parts that get hot. You can do "0.2mm BBL@extra fine" if you want more detail on the knurling. Enable outer brim on the screw spacers for sure. Print the tube upside down with supports.
+- Get some m3 screws and nuts. Put the boost front/back together, then put the screws in and add the nuts.
+- Put thermal paste + heat sink together.
+- Add nuts that the heatsink will sit on
+- Then put the heatsink upside down (my heatsink happened to have holes 52.266mm apart, I just had to enlarge them a little bit) so that the LEDs are facing up.
+- Get your MIRELLA optic and remove the little spacer feet that add height with wire cutters. Tape it (preferably with kapton tape) directly to the LED board. The dies themselves will pretty much prevent it from sliding side-to-side. That being said, try not to bump the front into anything.
+- Add the LED cover. You might need to snip it with wire cutters/enlarge the central hole so the MIRELLA fits under it.
+- Add the final nuts. Here, the flexibility of PLA is a feature. The top cover should be slightly bent.
+- You can solder an EN switch with thin wires between `TP5_EN1` and `GND` if you'd like, but that's an open switch=enabled switch. A trigger, not a safety. Mostly moot if the high-current switch is convenient.
+- Solder an XT60 male to VIN (preferably the rectangular rather than circular test pad) and GND.
+- XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. use thick wires. Electrical tape can hold your 2S battery "pack" together.
+- Put the batteries in the tube! Tube is wide enough to hold the batteries longways and the wire on the side.
+- Congratulations! SOP is: high-current swith off, plug in XT60, high current switch on. The opposite to turn it off (don't plug xt60s live)
 
 ## Schematics
 
@@ -73,9 +101,13 @@ It has come to my attention that 16W of light energy and 14W of heat energy are 
 
 Also you probably shouldn't leave it running for more than a minute continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
-If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. 
+If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
 
-Keep the power disconnected when you store it because uhm the EN pull-down switch is enabled when it's open.
+Keep the XT60 disconnected when you store it.
+
+Say a verbal warning before turning it on in front of others, and don't point it at anyone.
+
+Have fun!
 
 ## About cost
 
@@ -83,18 +115,21 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts
 
 ## Overall BOM
 
-| Item                | Link                                               | Extended Cost | Notes                                       |
-| ------------------- | -------------------------------------------------- | ------------- | ------------------------------------------- |
-| 10x LEDs (MOQ)      | https://www.lcsc.com/product-detail/C46046287.html | 17.15         |                                             |
-| LED PCB             | N/A                                                | 2.44          |                                             |
-| Boost components    | N/A                                                | 18            | See fabrication BOM in README for C-numbers |
-| LCSC shipping       | N/A                                                | 8             |                                             |
-| JLC shipping        | N/A                                                | 3.3           |                                             |
-| heat sink           | flea market                                        | 0             | lol                                         |
-| thermal paste       | friend                                             | 0             | lol                                         |
-| 2x matched 5A 21700 | friend                                             | 0             | lol                                         |
-|                     |                                                    |               |                                             |
-| Total               |                                                    | 48.89         |                                             |
+| Item                | Link                                                                         | Extended Cost | Notes                                         |
+| ------------------- | ---------------------------------------------------------------------------- | ------------- | --------------------------------------------- |
+| 10x LEDs (MOQ)      | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                               |
+| LED PCB             | N/A                                                                          | 2.44          |                                               |
+| Boost components    | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers   |
+| LCSC shipping       | N/A                                                                          | 8             |                                               |
+| JLC shipping        | N/A                                                                          | 3.3           |                                               |
+| heat sink           | flea market                                                                  | 0             | lol                                           |
+| thermal paste       | friend                                                                       | 0             | lol                                           |
+| 2x matched 5A 21700 | friend                                                                       | 0             | lol                                           |
+| MIRELLA optic       | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want. |
+|                     |                                                                              |               |                                               |
+| Total               |                                                                              | 48.89         |                                               |
+
+Look, it's under $50 !
 
 ## Fabrication BOMs
 
