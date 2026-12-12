@@ -10,6 +10,23 @@ Some features:
 
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A
+- 60° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
+- actually the size of a normal flashlight unlike SOME high-powered flashlights
+- very impressive if you make one because it's kind of hard to make. You can definitely make it in less than two months in your free time. 
+- ~~unsealed enclosure not suitable for rugged use~~ diy aesthetic with exposed electronics!
+- ~~random stuff screws together~~ modular design™
+- ~~obviously designed incrementally rather than all at once as a system~~ modular design™
+- ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing
+- ~~worrying thermals/optical safety~~ wide variety of applications[^1] including:
+  - actual flashlight
+  - hand warmer
+  - thing burner
+  - thing vaporizer
+  - paperweight
+  - person eyeball hurter
+
+[^1] see the safety section
+
 
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five passives to work! I evaluated a lot of different designs, see [planning](planning/).
 
@@ -18,6 +35,8 @@ In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to lo
 You might be wondering why they are in series. This is to prevent thermal runaway, where one LED uses slightly more current, which causes it to get hotter, which causes it to hog current slightly more, etc in a positive feedback loop. You can use ballast resistors. I just wired them in series and accepted the steep boost ratio.
 
 PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
+
+You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing. 
 
 ## How to use?
 
@@ -108,6 +127,8 @@ I have no battery protection or charging circuit lol. Don't run it if multimeter
 
 Practice standard liion safety measures. 
 
+This enclosure is not ruggedized. The electronics are exposed. It's pretty obvious, but it can't go in the rain. 
+
 You could probably order a cheap 5A 2S BMS module and wire it up if you wanted. The user-facing topology I give to you is pretty simple. 
 
 Keep the XT60 disconnected when you store it.
@@ -115,6 +136,30 @@ Keep the XT60 disconnected when you store it.
 Say a verbal warning before turning it on in front of others, and don't point it at anyone.
 
 Have fun!
+
+## Testimonials
+
+Don't just take it from me! See what people are saying about flsh:
+
+> nicee
+
+> YOOOO
+
+> help
+
+> Have you set anything on fire with it
+
+> what
+
+> good golly
+
+> WOW
+
+> lol
+
+> That's crazy / W project
+
+> wait / that's actually a lot
 
 ## About cost
 
