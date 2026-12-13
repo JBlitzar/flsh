@@ -26,7 +26,7 @@ Some features:
   - person eyeball hurter
 - you can show it to all of your friends!
 
-[^1] see the safety section
+[^1]: see the safety section
 
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five passives to work! I evaluated a lot of different designs, see [planning](planning/).
 
