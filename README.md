@@ -33,19 +33,17 @@ I made this because I thought it would be pretty cool. Also I got to think about
 
 [^webench]: I tried using TI Webench to do it for me. Apparently this is a classic beginner pitfall.
 
-In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to low" on lumens. But really, I thought this was more reasonable than most CoB solutions.[^cobs]
-
-[^cobs]: I mean, none of this is reasonable.
+In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to low" on lumens.
 
 You might be wondering why they are in series. This is to prevent thermal runaway, where one LED uses slightly more current, which causes it to get hotter, which causes it to hog current slightly more, etc in a positive feedback loop. You can use ballast resistors. I just wired them in series and accepted the steep boost ratio.
 
 PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness[^nonpwm]. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
 
-[^nonpwm]: It's the "Non-PWM Advantage™" Trust me bro. [Acebeam writes](https://www.acebeam.com/thenon-pwmadvantagewhyacebeam-engineers-a-trueconstant-current-driver), "Let's be honest: building a non‑PWM driver is not the easy route. It costs more. It takes more board space. It demands precision components, sophisticated thermal design, and clever control logic ... But that’s exactly what we signed up for. We want to build something we’d be proud to put our name on ... We could have taken the cheaper, easier route. But we're engineers who believe that ... \[our flashlights\] had better be flawless. No flicker. No noise. No compromises. Just clean, reliable light"
+[^nonpwm]: This can be respun as the "Non-PWM Advantage™" [Acebeam writes](https://www.acebeam.com/thenon-pwmadvantagewhyacebeam-engineers-a-trueconstant-current-driver), "Let's be honest: building a non‑PWM driver is not the easy route. It costs more. It takes more board space. It demands precision components, sophisticated thermal design, and clever control logic ... But that’s exactly what we signed up for. We want to build something we’d be proud to put our name on ... We could have taken the cheaper, easier route. But we're engineers who believe that ... \[our flashlights\] had better be flawless. No flicker. No noise. No compromises. Just clean, reliable light"
 
-You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing.[^flexibility]
+You could also genuinely power an alternative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing.[^flexibility]
 
-[^flexibility]: So you could power your own niche digikey CoB off of this thing!
+[^flexibility]: So you could power your own niche digikey CoB off of this thing! It's a solid LED driver implementation.
 
 ## How to use?
 
@@ -57,9 +55,7 @@ When the EN testpoint is pulled to gnd, the boost converter is disabled and iq i
 
 ## Reproducibility
 
-Okay, so you want to actually build this thing.[^build]
-
-[^build]: Doubtful that you will want to after reading this, but here's how anyways.
+Okay, so you want to actually build this thing.
 
 - Order the BOM. You can combine JLC and LCSC orders (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping.
 - LED board is an MCPCB of course.
