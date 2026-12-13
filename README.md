@@ -4,65 +4,62 @@
 
 ![](doc/led_irl.png)
 
-A flashlight with the brightness of 83 iphones.
+A flashlight with the brightness of 125 iphones.
 
 Some features:
 
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
-- XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A
-- 21° beam (not great mostly because nobody designs optics for a 3x3 array, but the sheer brightness yields decent throw)
-- actually the size of a normal flashlight unlike SOME high-powered flashlights
+- XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A[^current]
 - very impressive if you make one because it's kind of hard to make.
-- ~~unsealed enclosure not suitable for rugged use~~ diy aesthetic with exposed electronics!
-- ~~random stuff screws together~~ modular design™
-- ~~obviously designed incrementally rather than all at once as a system~~ modular design™
-- ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing
-- ~~worrying thermals/optical safety~~ wide variety of applications[^1] including:
+- ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing. Every flsh is unique!
+- ~~worrying thermals/optical safety~~ wide variety of applications[^applications] including:
   - actual flashlight
   - hand warmer
-  - thing burner
-  - thing vaporizer
+  - thing burner/vaporizer
   - paperweight
   - person eyeball hurter
 - you can show it to all of your friends!
+- Open source 💖
+  - Very hackable and very modular.
 
-[^1]: see the safety section
+[^current]: I actually set the sense resistor to output just 1A. I found that this looks the same and strains the boost less. 
 
-I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. After all, other than emitter selection, optics, and enclosure design[^2], a flashlight is pretty much *all* power design. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five[^3] passives to work! I evaluated a lot of different designs, see [planning](planning/).[^4]
 
-[^2]: Which, now that I think about it, is a fair number of caveats. This project took a few months, haha
+[^applications]: see the safety section
 
-[^3]: If we're being pedantic, I use nine and the minimum viable datasheet design uses seven.
+I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five[^five] passives to work! I evaluated a lot of different designs, see [planning](planning/).[^webench]
 
-[^4]: I tried using TI Webench to do it for me. Apparently this is a classic beginner pitfall. 
+[^five]: If we're being pedantic, I use nine and the minimum viable datasheet design uses seven.
 
-In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to low" on lumens. But really, I thought this was more reasonable than most CoB solutions.[^5]
+[^webench]: I tried using TI Webench to do it for me. Apparently this is a classic beginner pitfall.
 
-[^5]: I mean, none of this is reasonable.
+In terms of the LEDs, I pretty much went on to LCSC and clicked "sort high to low" on lumens. But really, I thought this was more reasonable than most CoB solutions.[^cobs]
+
+[^cobs]: I mean, none of this is reasonable.
 
 You might be wondering why they are in series. This is to prevent thermal runaway, where one LED uses slightly more current, which causes it to get hotter, which causes it to hog current slightly more, etc in a positive feedback loop. You can use ballast resistors. I just wired them in series and accepted the steep boost ratio.
 
-PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness[^6]. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
+PWM dimming? hahaha you can source and solder a different sense resistor to get a different brightness[^nonpwm]. Or, you know, add resistors in the power path. Over a minimum, less power into the boost will genuinely make the LEDs dimmer.
 
-[^6]: It's the "Non-PWM Advantage™" [Trust me bro.](https://www.acebeam.com/thenon-pwmadvantagewhyacebeam-engineers-a-trueconstant-current-driver)
+[^nonpwm]: It's the "Non-PWM Advantage™" Trust me bro. [Acebeam writes](https://www.acebeam.com/thenon-pwmadvantagewhyacebeam-engineers-a-trueconstant-current-driver), "Let's be honest: building a non‑PWM driver is not the easy route. It costs more. It takes more board space. It demands precision components, sophisticated thermal design, and clever control logic ... But that’s exactly what we signed up for. We want to build something we’d be proud to put our name on ... We could have taken the cheaper, easier route. But we're engineers who believe that ... \[our flashlights\] had better be flawless. No flicker. No noise. No compromises. Just clean, reliable light"
 
-You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing.[^7]
+You could also genuinely power an altnernative LED load with this just by changing the sense resistor. I'm not locking you in to the 9x OSRAM thing.[^flexibility]
 
-[^7]: So you could power your own niche digikey CoB off of this thing!
+[^flexibility]: So you could power your own niche digikey CoB off of this thing!
 
 ## How to use?
 
-2x21700 to `VIN` / `GND` on the boost board, then `LED+` / `LED-` on the boost board to `VCC` / `GND` on the emitter board.[^8]
-[^8]: Simple, right? Wait until you get to the next section.
+2x21700 to `VIN` / `GND` on the boost board, then `LED+` / `LED-` on the boost board to `VCC` / `GND` on the emitter board.[^simple]
+
+[^simple]: Simple, right? Wait until you get to the next section.
 
 When the EN testpoint is pulled to gnd, the boost converter is disabled and iq is under 100ma. You can put a switch between EN and GND.
 
 ## Reproducibility
 
-Okay, so you want to actually build this thing.[^9]
+Okay, so you want to actually build this thing.[^build]
 
-[^9]: Doubtful that you will want to after reading this, but here's how anyways.
-
+[^build]: Doubtful that you will want to after reading this, but here's how anyways.
 
 - Order the BOM. You can combine JLC and LCSC orders (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping.
 - LED board is an MCPCB of course.
@@ -93,9 +90,9 @@ Okay, so you want to actually build this thing.[^9]
 
 ## Schematics
 
-[Interactive unified viewer](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)[^10]
+[Interactive unified viewer](https://designer.ziroeda.com/gh/JBlitzar/flsh/tree/HEAD/PCB/flsh/flsh.kicad_pro?rw=0)[^wasm]
 
-[^10]: It's true! They genuinely ported kicad to the browser.
+[^wasm]: It's true! They genuinely ported kicad to the browser.
 
 ### flsh boost
 
@@ -202,7 +199,7 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 
 Look, it's under $50 !
 
-That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you. *Truly a steal!*
+That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you. 
 
 ## Fabrication BOMs
 
