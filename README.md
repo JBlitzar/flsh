@@ -221,6 +221,12 @@ That's actually under half the price that [most](https://www.acebeam.com/l35-tac
 | ---------------------------------------------------- | ------------------------------------------------------- | -------- | --------------------------------- | ----------- |
 | LED1, LED2, LED3, LED4, LED5, LED6, LED7, LED8, LED9 | LED-SMD_3P-L3.7-W3.7_GW-PUSTA1.PM-NAPD-XX510-1-1050-R18 | 9        | GW PUSTA1.PM-PBQB-XX52-1-1050-R18 | C46046287   |
 
+## Thanks
+
+Thank you to all who supported me along the way, including giving design feedback, parts, advice, and encouragement.
+
+BOM generously funded by socratica.
+
 ## Disclaimers
 
 see LICENSE. This is presented "as-is." Everything's at your own risk.
