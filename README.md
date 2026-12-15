@@ -229,7 +229,7 @@ BOM generously funded by socratica.
 
 ## Disclaimers
 
-see LICENSE. This is presented "as-is." Everything's at your own risk.
+see LICENSE. It's the CERN-OHL-S-2.0. This is presented "as is." Everything's at your own risk.
 
 Mostly rohs I think? But don't count on it.
 
