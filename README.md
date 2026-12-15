@@ -1,8 +1,10 @@
 # flsh
 
-![](blend/render2.png)
+<!--![](blend/render2.png)-->
 
-![](doc/led_irl.png)
+![](doc/side.png)
+
+<!--![](doc/led_irl.png)-->
 
 A flashlight with the brightness of 125 iphones.
 
