@@ -24,8 +24,7 @@ Some features:
 - Open source 💖
   - Very hackable and very modular.
 
-[^current]: I actually set the sense resistor to output just 1A. I found that this looks the same and strains the boost less. 
-
+[^current]: I actually set the sense resistor to output just 1A. I found that this looks the same and strains the boost less.
 
 [^applications]: see the safety section
 
@@ -59,32 +58,44 @@ When the EN testpoint is pulled to gnd, the boost converter is disabled and iq i
 
 Okay, so you want to actually build this thing.
 
-- Order the BOM. You can combine JLC and LCSC orders (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping.
+- Order the BOM. You can [combine JLC and LCSC orders](https://www.lcsc.com/help-center/notice/combine-lcsc-jlcpcb-orders) (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping. Or, choose the shipping tier that aligns with your wallet and your deadlines.
 - LED board is an MCPCB of course.
 - You don't need a stencil for the led board, but you'll probably want one for the boost board. Get custom size > 100x100mm to save on shipping.
-- Assemble the led + boost boards according to iBOM. oh also LED+ and LED- go to VCC/GND. pro tip: choose thick wires that fit through the holes in the PCB.
+- Assemble the led + boost boards according to iBOM. LEDs are symmetrical except for a bump on one of the bottom pads, but datasheet will tell you which orientation works. The testpoint pairs on the eight outer LEDs help you verify this. Using 5A-capable wires, route LED+ through H1 to VCC, and LED- through H2 to GND.
 - Go to the onshape link shared in `CAD/README.md`
 - Print the following parts:
-- "master sketch+led cover"
-- "boost cover"
-- "boost back cover"
-- "new tube"
-- "spacer"
-- "screw spacers"
-- PLA should be fine, since I've designed it such that none of the PLA touches the parts that get hot. You can do "0.08mm BBL@extra fine" if you want more detail on the knurling. Enable outer brim on the screw spacers for sure. Print the tube upside down with supports.
-- Get some m3 screws and nuts. Put the boost front/back together, then put the screws in and add the nuts.
-- Put thermal paste + heat sink together.
+  - "master sketch+led cover"
+  - "boost cover"
+  - "boost back cover"
+  - "new tube"
+  - "spacer"
+  - "screw spacers"
+- PLA should be fine, since I've designed it such that none of the PLA touches the parts that get hot. Choose the "0.08mm BBL@extra fine" slicer preset if you want more detail on the knurling. Enable outer brim on the screw spacers. Print the tube upside down with supports.
+- Get eight m3 screws (35mm+ length) and 17 nuts. Put the boost front/back together, then put the screws in and add the nuts.
+- Put thermal paste + heat sink together onto the LED board.
 - Add nuts that the heatsink will sit on
-- Then put the heatsink upside down (my heatsink happened to have holes 52.266mm apart, I just had to enlarge them a little bit) so that the LEDs are facing up.
-- Get your MIRELLA optic and remove the little spacer feet that add height with wire cutters. Tape it (preferably with kapton tape) directly to the LED board. The dies themselves will pretty much prevent it from sliding side-to-side. That being said, try not to bump the front into anything.
+- Then put the heatsink upside down (my heatsink happened to have holes 52.266mm apart, I just had to enlarge them a little bit. You may have to drill your own holes.) so that the LEDs are facing up.
+- Get your MIRELLA optic and remove the little spacer feet that add height with wire cutters. Tape it (preferably with kapton tape or electrical tape) directly to the LED board. The dies themselves will pretty much prevent it from sliding side-to-side. That being said, try not to bump the front into anything.
 - Add the LED cover. You might need to snip it with wire cutters/enlarge the central hole so the MIRELLA fits under it.
 - Add the final nuts. Here, the flexibility of PLA is a feature. The top cover should be slightly bent.
-- You can solder an EN switch with thin wires between `TP5_EN1` and `GND` if you'd like, but that's an open switch=enabled switch. A trigger, not a safety. Mostly moot if the high-current switch is convenient.
-- Solder an XT60 male to VIN (preferably the rectangular rather than circular test pad) and GND.
-- XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. use thick wires. Electrical tape can hold your 2S battery "pack" together.
-- Put the batteries in the tube! Tube is wide enough to hold the batteries longways and the wire on the side.
+- You can solder an EN switch with thin wires between `TP5_EN1` and `GND` if you'd like, but it's not that convenient given the other switch.
+- Solder an XT60 male to VIN/GND. Use the rectangular test pad closer to the XL6006 pin for VIN.
+- XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. Use thick wires. Electrical tape can hold your 2S battery "pack" together.
+- Put the batteries in the tube! The thickness of the axial wire creates a friction fit. Pull the batteries out by pulling on the wire!
 - Screw the tube to the other four holes offset by 45° on the boost front/back with the spacers. Nuts on the other side of course.
-- Congratulations! SOP is: high-current switch off, plug in XT60, high current switch on. The opposite to turn it off (don't plug xt60s live)
+- Congratulations! 
+- SOPs:
+  - Turn on: 
+    - Flip switch off, plug in XT60, utter verbal warning, flip switch on.
+  - Turn off:
+    - Flip switch off, unplug XT60.
+  - Replace battery:
+    - Unplug XT60, unscrew tube, pull on thick red wire, undo tape, charge each cell with a dedicated charger, and reassemble.
+  - Storage:
+    - Unplug XT60
+    - For long-term storage, take the batteries out and follow proper battery storage guidelines. 
+  - Clean emitters:
+    - Unplug XT60, unscrew top nuts, untape optic, gently brush/scrape emitters with isopropanol until clean, wait for it to evaporate, and reassemble. Then, with XT60 still unplugged, test VIN/GND at a low current on the bench (say, 7.4V, 0.1A). Increase current with a cap of 0.5A until light comes out. Don't stare at the beam directly. Verify using a camera that all nine LEDs are indeed emitting. Then, reassemble fully.
 
 ## Schematics
 
@@ -180,24 +191,24 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 
 ## Overall BOM
 
-| Item                                    | Link                                                                         | Extended Cost | Notes                                         |
-| --------------------------------------- | ---------------------------------------------------------------------------- | ------------- | --------------------------------------------- |
-| 10x LEDs (MOQ)                          | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                               |
-| LED PCB                                 | N/A                                                                          | 2.44          |                                               |
-| Boost components                        | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers   |
-| LCSC shipping                           | N/A                                                                          | 8             |                                               |
-| JLC shipping                            | N/A                                                                          | 3.3           |                                               |
-| heat sink                               | flea market                                                                  | 0             | lol                                           |
-| thermal paste                           | friend                                                                       | 0             | lol                                           |
-| 2x matched 5A 21700                     | friend                                                                       | 0             | lol                                           |
-| MIRELLA optic                           | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want. |
-| misc connectors and switches (xt60 etc) | N/A                                                                          | 0             | already own                                   |
-|                                         |                                                                              |               |                                               |
-| Total                                   |                                                                              | 48.89         |                                               |
+| Item                                    | Link                                                                         | Extended Cost | Notes                                                                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 10x LEDs (MOQ)                          | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                                                                                                     |
+| LED PCB                                 | N/A                                                                          | 2.44          |                                                                                                                     |
+| Boost components                        | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers. MOQs eat the price. The cost of components per unit at 100pcs is $2.13 |
+| LCSC shipping                           | N/A                                                                          | 8             |                                                                                                                     |
+| JLC shipping                            | N/A                                                                          | 3.3           |                                                                                                                     |
+| heat sink                               | flea market                                                                  | 0             | flea market lol. generic 35 × 48 × 10 black anodized sink, 10 fins, two diagonal M3 holes 52.27 mm apart in solid end pads, no MPN.                                                                                                               |
+| thermal paste                           | friend                                                                       | 0             | lol. Any will work.                                                                                                 |
+| 2x matched 10A+ 21700                   | friend                                                                       | 0             | lol. you can source some yourself from https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery   |
+| MIRELLA optic                           | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want.                                                                       |
+| misc connectors and switches (xt60 etc) | N/A                                                                          | 0             | already own                                                                                                         |
+|                                         |                                                                              |               |                                                                                                                     |
+| Total                                   |                                                                              | 48.89         |                                                                                                                     |
 
 Look, it's under $50 !
 
-That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you. 
+That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you.
 
 ## Fabrication BOMs
 
