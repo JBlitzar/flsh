@@ -11,6 +11,7 @@ A flashlight with the brightness of 125 iphones.
 Some features:
 
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
+- lights up a ~100x70m area quite well. Theoretical throw rating is probably 100-300m
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A[^current]
 - very impressive if you make one because it's kind of hard to make.
 - ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing. Every flsh is unique!
