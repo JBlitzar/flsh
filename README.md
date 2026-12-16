@@ -96,6 +96,8 @@ Okay, so you want to actually build this thing.
     - For long-term storage, take the batteries out and follow proper battery storage guidelines. 
   - Clean emitters:
     - Unplug XT60, unscrew top nuts, untape optic, gently brush/scrape emitters with isopropanol until clean, wait for it to evaporate, and reassemble. Then, with XT60 still unplugged, test VIN/GND at a low current on the bench (say, 7.4V, 0.1A). Increase current with a cap of 0.5A until light comes out. Don't stare at the beam directly. Verify using a camera that all nine LEDs are indeed emitting. Then, reassemble fully.
+  - Charging:
+    - Unplug XT60, turn on switch, and attach bench leads to the battery-side XT60. Set bench to 8.4V/2A (or 2.5A as the max if you're in a hurry) and keep it cooking until current drops under 250mA. Always monitor and stop if it gets hot.
 
 ## Schematics
 
@@ -148,6 +150,8 @@ Also you probably shouldn't leave it running for more than a minute continuously
 If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
 
 I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
+
+Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and put those leads into the battery XT60! 
 
 Practice standard liion safety measures.
 
