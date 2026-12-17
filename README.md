@@ -13,6 +13,11 @@ Some features:
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
 - lights up a ~100x70m area quite well. Theoretical throw rating is probably 100-300m
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A[^current]
+- flsh is of course a hardware project rather than a commercial project. That being said, compared to top commercial flashlights, flsh is:
+  - cheaper[^price]
+  - higher wh[^wh]
+  - less bulky[^bulk]
+  - more efficient lm/w[^efficiency]
 - very impressive if you make one because it's kind of hard to make.
 - ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing. Every flsh is unique!
 - ~~worrying thermals/optical safety~~ wide variety of applications[^applications] including:
@@ -28,6 +33,14 @@ Some features:
 [^current]: I actually set the sense resistor to output just 1A. I found that this looks the same and strains the boost less.
 
 [^applications]: see the safety section
+
+[^price]: see the cost section for caveats and which models I compared. 
+
+[^wh]: Thanks to the 2x 5Ah 21700s
+
+[^bulk]: At the cost of an enclosure that's not very rugged.
+
+[^efficiency]: 183 lm/w quoted on the LEDs before switching and optical losses. This is comparable to or better than most commercial CoBs. 
 
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five[^five] passives to work! I evaluated a lot of different designs, see [planning](planning/).[^webench]
 
