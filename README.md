@@ -12,7 +12,7 @@ Some features:
 
 - 9x OSRAM GW PUSTA1.PM-PBQB-XX52-1-1050-R18 for ~5000 lm nominal.
 - lights up a ~100x70m area quite well. Theoretical throw rating is probably 100-300m
-- XL6006 driver board designed to boost a 2x21700 pack up to the required 28v​@1.1A[^current]
+- XL6006 driver board designed to boost a 2x21700 pack up to the required 26v​@1.1A[^current]
 - flsh is of course a hardware project rather than a commercial project. That being said, compared to top commercial flashlights, flsh is:
   - cheaper[^price]
   - higher wh[^wh]
