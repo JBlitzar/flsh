@@ -14,6 +14,7 @@ uv run --script optimize.py throw
 uv run --script optimize.py spot
 uv run --script plots3d.py throw
 uv run --script plots3d.py spot
+uv run compare_mirella.py
 ```
 
 Results go to `output/<goal>/`: `summary.json`, `profile_row.csv`, `profile_diagonal.csv`, `rays.png`, `distribution.png`.

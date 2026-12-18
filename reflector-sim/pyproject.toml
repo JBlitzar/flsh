@@ -6,7 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "reflector-sim"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["numpy", "torch", "scipy", "matplotlib"]
+dependencies = [
+    "numpy",
+    "torch",
+    "scipy",
+    "matplotlib",
+    "pymupdf>=2.2",
+]
 readme = "README.md"
 
 [tool.setuptools.packages.find]
