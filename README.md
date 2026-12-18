@@ -2,7 +2,7 @@
 
 <!--![](blend/render2.png)-->
 
-![](doc/side.png)
+![](doc/side.jpg)
 
 <!--![](doc/led_irl.png)-->
 
