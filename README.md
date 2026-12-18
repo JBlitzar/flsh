@@ -36,13 +36,13 @@ Some features:
 
 [^applications]: see the safety section
 
-[^price]: see the cost section for caveats and which models I compared. 
+[^price]: see the cost section for caveats and which models I compared.
 
 [^wh]: Thanks to the 2x 5Ah 21700s. Most 5000lm flashlights have just one 18650 or 21700 inside.
 
 [^bulk]: At the cost of an enclosure that's not very rugged.
 
-[^efficiency]: 183 lm/w quoted on the LEDs before switching and optical losses. This is comparable to or better than most commercial CoBs. 
+[^efficiency]: 183 lm/w quoted on the LEDs before switching and optical losses. This is comparable to or better than most commercial CoBs.
 
 [^boostmode]: And boost mode, rather than being a temporary setting, is all the time.
 
@@ -88,24 +88,28 @@ Okay, so you want to actually build this thing.
   - "boost cover"
   - "boost back cover"
   - "new tube"
-  - "spacer"
+  - "fan spacer"
   - "screw spacers"
 - PLA should be fine, since I've designed it such that none of the PLA touches the parts that get hot. Choose the "0.08mm BBL@extra fine" slicer preset if you want more detail on the knurling. Enable outer brim on the screw spacers. Print the tube upside down with supports.
 - Get eight m3 screws (35mm+ length) and 17 nuts. Put the boost front/back together, then put the screws in and add the nuts.
 - Put thermal paste + heat sink together onto the LED board.
-- Add nuts that the heatsink will sit on
+- Add nuts that the fan will sit on
+  - add the fan spacer
+  - add the fan diagonally
 - Then put the heatsink upside down (my heatsink happened to have holes 52.266mm apart, I just had to enlarge them a little bit. You may have to drill your own holes.) so that the LEDs are facing up.
 - Get your MIRELLA optic and remove the little spacer feet that add height with wire cutters. Tape it (preferably with kapton tape or electrical tape) directly to the LED board. The dies themselves will pretty much prevent it from sliding side-to-side. That being said, try not to bump the front into anything.
 - Add the LED cover. You might need to snip it with wire cutters/enlarge the central hole so the MIRELLA fits under it.
 - Add the final nuts. Here, the flexibility of PLA is a feature. The top cover should be slightly bent.
+  - This holds down both the fan and the heatsink+emiter structure.
 - You can solder an EN switch with thin wires between `TP5_EN1` and `GND` if you'd like, but it's not that convenient given the other switch.
 - Solder an XT60 male to VIN/GND. Use the rectangular test pad closer to the XL6006 pin for VIN.
 - XT60 female goes through a 5A+ capable switch before going to battery GND/VCC. Use thick wires. Electrical tape can hold your 2S battery "pack" together.
 - Put the batteries in the tube! The thickness of the axial wire creates a friction fit. Pull the batteries out by pulling on the wire!
 - Screw the tube to the other four holes offset by 45° on the boost front/back with the spacers. Nuts on the other side of course.
-- Congratulations! 
+- Secure any wires that are too long with zip ties. 
+- Congratulations!
 - SOPs:
-  - Turn on: 
+  - Turn on:
     - Flip switch off, plug in XT60, utter verbal warning, flip switch on.
   - Turn off:
     - Flip switch off, unplug XT60.
@@ -113,7 +117,7 @@ Okay, so you want to actually build this thing.
     - Unplug XT60, unscrew tube, pull on thick red wire, undo tape, charge each cell with a dedicated charger, and reassemble.
   - Storage:
     - Unplug XT60
-    - For long-term storage, take the batteries out and follow proper battery storage guidelines. 
+    - For long-term storage, take the batteries out and follow proper battery storage guidelines.
   - Clean emitters:
     - Unplug XT60, unscrew top nuts, untape optic, gently brush/scrape emitters with isopropanol until clean, wait for it to evaporate, and reassemble. Then, with XT60 still unplugged, test VIN/GND at a low current on the bench (say, 7.4V, 0.1A). Increase current with a cap of 0.5A until light comes out. Don't stare at the beam directly. Verify using a camera that all nine LEDs are indeed emitting. Then, reassemble fully.
   - Charging:
@@ -167,13 +171,10 @@ It has come to my attention that 16W of light energy and 14W of heat energy are 
 
 Also you probably shouldn't leave it running for more than two minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
-If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
-
-Update: I added the fan. It makes cooling a lot less marginal. 
 
 I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
 
-Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and put those leads into the battery XT60! 
+Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and put those leads into the battery XT60!
 
 Practice standard liion safety measures. The two previous statements are probably not widely considered to be compliant.
 
@@ -217,27 +218,31 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 
 ## Overall BOM
 
-| Item                                    | Link                                                                         | Extended Cost | Notes                                                                                                               |
-| --------------------------------------- | ---------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 10x LEDs (MOQ)                          | https://www.lcsc.com/product-detail/C46046287.html                           | 17.15         |                                                                                                                     |
-| LED PCB                                 | N/A                                                                          | 2.44          |                                                                                                                     |
-| Boost components                        | N/A                                                                          | 18            | See fabrication BOM in README for C-numbers. MOQs eat the price. The cost of components per unit at 100pcs is $2.13 |
-| LCSC shipping                           | N/A                                                                          | 8             |                                                                                                                     |
-| JLC shipping                            | N/A                                                                          | 3.3           |                                                                                                                     |
-| heat sink                               | flea market                                                                  | 0             | flea market lol. generic 35 × 48 × 10 black anodized sink, 10 fins, two diagonal M3 holes 52.27 mm apart in solid end pads, no MPN.                                                                                                               |
-| thermal paste                           | friend                                                                       | 0             | lol. Any will work.                                                                                                 |
-| 2x matched 10A+ 21700                   | friend                                                                       | 0             | lol. you can source some yourself from https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery   |
-| MIRELLA optic                           | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518 | 0             | already own. source a better one if you want.                                                                       |
-| misc connectors and switches (xt60 etc) | N/A                                                                          | 0             | already own                                                                                                         |
-|                                         |                                                                              |               |                                                                                                                     |
-| Total                                   |                                                                              | 48.89         |                                                                                                                     |
+| Item                                      | Link                                                                                      | Extended Cost | Notes                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------- | --------------------------------------------- |
+| 10x LEDs (MOQ)                            | https://www.lcsc.com/product-detail/C46046287.html                                        | 17.15         |                                               |
+| LED PCB                                   | N/A                                                                                       | 2.44          |                                               |
+| Boost components                          | N/A                                                                                       | 18            | See fabrication BOM and note                  |
+| heat sink                                 | flea market                                                                               | 0             | See heatsink notes                            |
+| thermal paste                             | friend                                                                                    | 0             | lol. Any will work.                           |
+| 2x matched 10A+ 21700                     | https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery              | 8             | lol                                           |
+| MIRELLA optic                             | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518              | 4             | already own. source a better one if you want. |
+| XT60 male/female, thick wires, 5A+ switch | N/A                                                                                       | 0             | already own                                   |
+| Fonsan DFB0412M fan                       | https://www.coolerguys.com/products/fonsan-delta-40x20mm-medium-speed-2-wire-fan-dfb0412m | 0             | friend                                        |
+|                                           |                                                                                           |               |                                               |
+| Total                                     |                                                                                           | 50         |                                               |
 
 Look, it's under $50 !
 
-That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you, and that's including shipping[^bomshipping] in this BOM while excluding it from the commercial listings.
+That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you, and including the batteries while many flashlights don't come with batteries included.
 
+### heatsink notes
 
-[^bomshipping]: $11 shipping all the way from China, mind you
+generic 35 × 48 × 10 black anodized sink, 10 fins, two diagonal M3 holes 52.27 mm apart in solid end pads, no MPN. Any standard 35x35mm heat sink will work drop-in.
+
+### boost components notes
+
+MOQs eat the price. The cost of components per unit at 100pcs is $2.13
 
 ## Fabrication BOMs
 
