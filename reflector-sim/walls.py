@@ -1,0 +1,142 @@
+"""Reflector walls for optics.trace, and the starting profiles (paraboloid, ellipsoid, edge-ray CEC) they are fit from."""
+import math
+
+import numpy as np
+import torch
+
+from optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
+
+MIN_RADIUS = 12.5  # 1206 caps reach 11.4 mm from center
+MAX_RADIUS = 30.0
+
+
+def bernstein(coefficients, u):
+    points = list(coefficients)
+    while len(points) > 1:
+        points = [p + (q - p) * u for p, q in zip(points[:-1], points[1:])]
+    return points[0]
+
+
+def _tensor(values, device):
+    return values if torch.is_tensor(values) else torch.as_tensor(np.asarray(values, dtype=np.float32), device=device)
+
+
+class FreeformWall:
+    """R(z, phi) = a0(z) + a4(z) cos 4phi + a8(z) cos 8phi, set by Bernstein profiles at phi = 0 (row), 22.5 and 45 deg (diagonal)"""
+
+    def __init__(self, depth, row, middle, diagonal, device):
+        self.depth = depth if torch.is_tensor(depth) else float(depth)
+        row, middle, diagonal = (_tensor(c, device) for c in (row, middle, diagonal))
+        half_sum = (row + diagonal) / 2
+        terms = [(half_sum + middle) / 2, (row - diagonal) / 2, (half_sum - middle) / 2]
+        degree = len(row) - 1
+        self.terms = [list(c) for c in terms]
+        self.slopes = [list((c[1:] - c[:-1]) * (degree / self.depth)) for c in terms]
+
+    def coefficient_table(self):
+        """(3, degree+1) Bernstein coefficients of a0, a4, a8, for the fused hit kernel"""
+        return torch.stack([torch.stack(c) for c in self.terms])
+
+    def radius(self, z, c4, c8):
+        u = z / self.depth
+        a0, a4, a8 = (bernstein(c, u) for c in self.terms)
+        return a0 + a4 * c4 + a8 * c8
+
+    def gradient(self, z, c4, s4, c8, s8):
+        """(dR/dz, dR/dphi)"""
+        u = z / self.depth
+        d0, d4, d8 = (bernstein(c, u) for c in self.slopes)
+        _, a4, a8 = (bernstein(c, u) for c in self.terms)
+        return d0 + d4 * c4 + d8 * c8, -4 * a4 * s4 - 8 * a8 * s8
+
+    def radius_at(self, z, phi):
+        return self.radius(z, torch.cos(4 * phi), torch.cos(8 * phi))
+
+
+class RevolvedWall:
+    """exact rotationally symmetric wall from torch functions r(z) and dr/dz"""
+
+    def __init__(self, depth, radius_function, slope_function):
+        self.depth, self._radius, self._slope = depth, radius_function, slope_function
+
+    def radius(self, z, c4, c8):
+        return self._radius(z)
+
+    def gradient(self, z, c4, s4, c8, s8):
+        return self._slope(z), torch.zeros_like(z)
+
+    def radius_at(self, z, phi):
+        return self._radius(z)
+
+
+def paraboloid(focal_length, focus_height, max_depth):
+    f, h = focal_length, focus_height
+    depth = min(MAX_RADIUS**2 / (4 * f) - f + h, max_depth)
+    radius = lambda z: torch.sqrt(4 * f * (z + f - h))
+    return RevolvedWall(depth, radius, lambda z: 2 * f / radius(z))
+
+
+def ellipsoid(target, base_radius, focus_height, max_depth):
+    center = (focus_height + target) / 2
+    major = (math.hypot(base_radius, focus_height) + math.hypot(base_radius, target)) / 2
+    minor = math.sqrt(major**2 - ((target - focus_height) / 2) ** 2)
+    top = center if minor <= MAX_RADIUS else center - major * math.sqrt(1 - (MAX_RADIUS / minor) ** 2)
+    radius = lambda z: minor * torch.sqrt((1 - ((center - z) / major) ** 2).clamp(min=1e-9))
+    return RevolvedWall(min(top, max_depth), radius, lambda z: minor**2 * (center - z) / (major**2 * radius(z)))
+
+
+def cec_profile(source_edge, target_edge, base_radius, max_depth, source_height=DOME_CENTER_HEIGHT):
+    """meridional edge-ray wall: an ellipse with foci at a source edge and a target edge, through (base_radius, 0).
+    Returns (depth, z, r) sampled on the outer branch, or None if it never reaches a usable depth."""
+    f1, f2 = np.array([source_edge, source_height]), np.array([target_edge, SPOT_DISTANCE])
+    total = np.hypot(*(np.array([base_radius, 0.0]) - f1)) + np.hypot(*(np.array([base_radius, 0.0]) - f2))
+    z = np.linspace(0, max_depth, 400)
+    x = np.linspace(0, 2 * MAX_RADIUS, 6001)
+    excess = (np.hypot(x[None] - f1[0], z[:, None] - f1[1]) + np.hypot(x[None] - f2[0], z[:, None] - f2[1])) - total
+    inside = excess <= 0
+    valid = inside.any(axis=1)
+    outer = np.where(valid, len(x) - 1 - np.argmax(inside[:, ::-1], axis=1), 0)
+    r = x[outer]
+    usable = valid & (r <= MAX_RADIUS) & (r >= MIN_RADIUS - 1e-6)
+    stop = np.argmin(usable) if not usable.all() else len(z)
+    if stop < 20:
+        return None
+    return float(z[stop - 1]), z[:stop], r[:stop]
+
+
+def starting_profiles(goal, max_depth):
+    """(name, depth, z, r) candidates; the optimizer fits each and keeps the best-scoring one"""
+    profiles = []
+    for focus_height in (DOME_CENTER_HEIGHT, 1.2):
+        if goal == "throw":
+            f_min = (focus_height + math.sqrt(focus_height**2 + MIN_RADIUS**2)) / 2  # meets the board at MIN_RADIUS
+            walls = [(f"paraboloid f={f:.2f} focus z={focus_height}", paraboloid(f, focus_height, max_depth))
+                     for f in np.linspace(f_min + 1e-3, 14.0, 12)]
+        else:
+            walls = [(f"ellipsoid base={b:.1f} focus z={focus_height}", ellipsoid(SPOT_DISTANCE, b, focus_height, max_depth))
+                     for b in np.linspace(MIN_RADIUS, 22.0, 10)]
+        for name, wall in walls:
+            if wall.depth >= 5:
+                z = np.linspace(0, wall.depth, 400)
+                profiles.append((name, wall.depth, z, wall.radius(torch.tensor(z), None, None).numpy()))
+    if goal == "spot":
+        source_half_width = PITCH + DOME_RADIUS
+        for source_edge in (-source_half_width, source_half_width):
+            for target_edge in (-SPOT_RADIUS, SPOT_RADIUS):
+                for base in np.linspace(MIN_RADIUS, 22.0, 10):
+                    result = cec_profile(source_edge, target_edge, base, max_depth)
+                    if result and result[0] >= 5:
+                        profiles.append((f"cec source {source_edge:+.1f} target {target_edge:+.0f} base={base:.1f}", *result))
+    return profiles
+
+
+def fit_bernstein(z, r, depth, degree):
+    u = np.asarray(z) / depth
+    basis = np.stack([math.comb(degree, i) * u**i * (1 - u) ** (degree - i) for i in range(degree + 1)], axis=1)
+    return np.clip(np.linalg.lstsq(basis, np.asarray(r), rcond=None)[0], MIN_RADIUS, MAX_RADIUS)
+
+
+def wall_from_parameters(parameters, degree, device):
+    """parameters = [depth, row (degree+1), middle (degree+1), diagonal (degree+1)]"""
+    n = degree + 1
+    return FreeformWall(parameters[0], parameters[1:1 + n], parameters[1 + n:1 + 2 * n], parameters[1 + 2 * n:], device)

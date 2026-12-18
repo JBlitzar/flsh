@@ -1,99 +1,26 @@
 {
  "goal": "spot",
  "degree": 6,
- "conic": "ellipse base=12.5",
- "depth_mm": 39.999672432968886,
+ "depth_mm": 36.502082717001436,
  "row_coefficients": [
-  12.508432297540033,
-  18.16083056331408,
-  20.586346659963432,
-  22.96828109709344,
-  23.746706282862906,
-  24.397536860457766,
-  24.11654313433798
+  13.885179363422042,
+  19.006428594449225,
+  20.755835745899873,
+  23.111174980323774,
+  24.016716328052304,
+  24.631449593961406,
+  24.733918357389687
  ],
  "diagonal_coefficients": [
-  12.921025001749774,
-  19.03067325965433,
-  20.38169345818814,
-  22.872250979596707,
-  24.209575843630212,
-  24.615627752865826,
-  24.472565980381827
+  13.354209366614139,
+  18.67437424609921,
+  20.309200984958025,
+  22.89386524238259,
+  23.872386009814125,
+  24.54608709229624
  ],
- "evaluations": 1704,
- "seconds": 105.3600001251325,
- "score": "spot_fraction",
- "joint_score": {
-  "bare": 0.12842874999999998,
-  "conic": 0.46179134765624996,
-  "conic fit": 0.4614237109375,
-  "optimized": 0.48703419921875
- },
- "by_slice": {
-  "bare": {
-   "row": {
-    "throw_gain": 1.0103216871798,
-    "soft_throw_gain": 1.0061847965208746,
-    "flux_within_5deg": 0.0835775,
-    "flux_within_10deg": 0.1666925,
-    "flux_out": 1.0,
-    "spot_fraction": 0.1287025,
-    "soft_spot_fraction": 0.128719677734375,
-    "flux_within_5mm": 0.0650575
-   },
-   "diagonal": {
-    "throw_gain": 1.0103216871798,
-    "soft_throw_gain": 1.0061847965208746,
-    "flux_within_5deg": 0.0835775,
-    "flux_within_10deg": 0.1666925,
-    "flux_out": 1.0,
-    "spot_fraction": 0.128155,
-    "soft_spot_fraction": 0.128135595703125,
-    "flux_within_5mm": 0.0647825
-   }
-  },
-  "conic": {
-   "row": {
-    "spot_fraction": 0.497851171875,
-    "soft_spot_fraction": 0.4955103125,
-    "flux_within_5mm": 0.27029212890625,
-    "flux_out": 0.9305246875
-   },
-   "diagonal": {
-    "spot_fraction": 0.4257315234375,
-    "soft_spot_fraction": 0.421552734375,
-    "flux_within_5mm": 0.20663048828125,
-    "flux_out": 0.9298090625
-   }
-  },
-  "conic fit": {
-   "row": {
-    "spot_fraction": 0.497861796875,
-    "soft_spot_fraction": 0.49553390625,
-    "flux_within_5mm": 0.2709190234375,
-    "flux_out": 0.9305175
-   },
-   "diagonal": {
-    "spot_fraction": 0.424985625,
-    "soft_spot_fraction": 0.4212505859375,
-    "flux_within_5mm": 0.20645625,
-    "flux_out": 0.9297996875
-   }
-  },
-  "optimized": {
-   "row": {
-    "spot_fraction": 0.5210582421875,
-    "soft_spot_fraction": 0.5169890625,
-    "flux_within_5mm": 0.28240462890625,
-    "flux_out": 0.926740859375
-   },
-   "diagonal": {
-    "spot_fraction": 0.45301015625,
-    "soft_spot_fraction": 0.4476934375,
-    "flux_within_5mm": 0.20570826171875,
-    "flux_out": 0.926981171875
-   }
-  }
- }
+ "evaluations": 148,
+ "seconds": 18.0,
+ "score": -0.3020477592945099,
+ "joint_score": -0.3020477592945099
 }

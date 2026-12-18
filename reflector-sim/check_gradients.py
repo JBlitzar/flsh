@@ -1,32 +1,32 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "scipy", "torch"]
-# ///
-"""compare autograd gradients of the smoothed score with central finite differences on the same rays"""
+"""compare hybrid gradients of the smoothed score with central finite differences on the same rays, and time them"""
 import sys
+import time
 
 import numpy as np
-import torch
 
-import optics2d as optics
-from gradients import joint_soft_score, value_and_gradient
-from seeds import conic_candidates, fit_bernstein
+import optics
+from objective import value_and_gradient
+from walls import fit_bernstein, starting_profiles
 
-DEGREE, STEP = 6, 0.05
-device = optics.pick_device(sys.argv[1] if len(sys.argv) > 1 else "auto")
+DEGREE, STEP, RAYS = 6, 0.05, int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
+device = optics.pick_device()
+rays = optics.sample_rays(RAYS, 1, device)
+rng = np.random.default_rng(0)
 for goal in ("throw", "spot"):
-    for quasi in (False, True):
-        rays = {n: optics.sample_rays(x, 200_000, 1, device, quasi=quasi) for n, x in optics.SLICES.items()}
-        conic = conic_candidates(goal, 40.0)[0 if goal == "throw" else 3]
-        p = np.concatenate([[min(conic.depth, 39.0)], np.tile(fit_bernstein(conic, DEGREE), 2)])
-        p[1:] = np.clip(p[1:], 12.6, 29.9)
-        _, gradient = value_and_gradient(goal, DEGREE, rays, device)(p)
-        score = lambda q: float(joint_soft_score(torch.tensor(q, dtype=torch.float32, device=device), DEGREE, rays, goal, device))
-        with torch.no_grad():
-            finite = np.array([(score(p + STEP * e) - score(p - STEP * e)) / (2 * STEP) for e in np.eye(len(p))])
-        autograd = -gradient  # rim entries (depth, top coefficients) are finite differences by design
-        cosine = autograd @ finite / (np.linalg.norm(autograd) * np.linalg.norm(finite))
-        print(f"{goal} quasi={quasi}: cosine(autograd, finite diff) = {cosine:.3f}")
-        print("  depth   autograd %+.4f  fd %+.4f" % (autograd[0], finite[0]))
-        print("  coeffs  autograd", np.round(autograd[1:], 4))
-        print("          fd      ", np.round(finite[1:], 4))
+    name, depth, z, r = starting_profiles(goal, 40.0)[2]
+    profile = np.clip(fit_bernstein(z, r, depth, DEGREE), 12.8, 29.7)
+    p = np.concatenate([[min(depth, 39.0)], profile, profile + rng.uniform(-0.3, 0.3, DEGREE + 1), profile])
+    evaluate, score_of = value_and_gradient(goal, DEGREE, rays, device)
+    start = time.perf_counter()
+    score_of(p)
+    forward = time.perf_counter() - start
+    start = time.perf_counter()
+    value, gradient = evaluate(p)
+    with_gradient = time.perf_counter() - start
+    finite = np.array([(score_of(p + STEP * e) - score_of(p - STEP * e)) / (2 * STEP) for e in np.eye(len(p))])
+    hybrid = -gradient
+    cosine = hybrid @ finite / (np.linalg.norm(hybrid) * np.linalg.norm(finite))
+    worst = np.argsort(-np.abs(hybrid - finite))[:3]
+    print(f"{goal}: start {name}, score {-value:.4f}, cosine(hybrid, finite diff) = {cosine:.4f}, "
+          f"forward {forward*1e3:.0f} ms, value+gradient {with_gradient*1e3:.0f} ms ({RAYS} rays)")
+    print("   largest differences at", worst, "hybrid", np.round(hybrid[worst], 4), "fd", np.round(finite[worst], 4))

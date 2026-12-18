@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "torch", "matplotlib", "pymupdf"]
-# ///
 """LEDiL F15558_MIRELLA-G2-S reflector as a planar-slice wall for optics2d.trace.
 
 Profile source: section A-A of LEDiL's drawing (A3, scale 1:1, so 1 PDF point = 25.4/72 mm), vertex coordinates
@@ -47,7 +43,7 @@ class MirellaWall:
     def __init__(self, base_height, device):
         z, r = profile()
         self.base_height = base_height
-        self.lip_height = base_height + z[0]
+        self.lip_height = float(base_height + z[0])
         self.z = torch.tensor(z - z[0], dtype=torch.float32, device=device)
         self.r = torch.tensor(r, dtype=torch.float32, device=device)
         self.slopes = (self.r[1:] - self.r[:-1]) / (self.z[1:] - self.z[:-1])
