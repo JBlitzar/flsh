@@ -12,6 +12,8 @@ uv run --script optimize2d.py throw   # straight beam, ~2 min (2D slice)
 uv run --script optimize2d.py spot    # focus at 75 mm, ~2 min (2D slice)
 uv run --script optimize.py throw     # 3D throw optimization, ~5 min
 uv run --script optimize.py spot      # 3D spot optimization, ~5 min
+uv run --script plots3d.py throw
+uv run --script plots3d.py spot
 ```
 
 Results go to `output/<goal>/`: `summary.json`, `profile_row.csv`, `profile_diagonal.csv`, `rays.png`, `distribution.png`.
