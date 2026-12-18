@@ -165,7 +165,7 @@ Okay, so you want to actually build this thing.
 
 It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. Get a heat sink to stick on the back and use thermal paste. If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol)
 
-Also you probably shouldn't leave it running for more than a minute continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
+Also you probably shouldn't leave it running for more than two minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
 If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
 
