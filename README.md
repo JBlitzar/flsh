@@ -18,13 +18,15 @@ Some features:
   - higher wh[^wh]
   - less bulky[^bulk]
   - more efficient lm/w[^efficiency]
+  - actively cooled with a sleek fan![^cooling]
 - very impressive if you make one because it's kind of hard to make.
 - ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing. Every flsh is unique!
 - ~~worrying thermals/optical safety~~ wide variety of applications[^applications] including:
-  - actual flashlight
+  - actual flashlight[^boostmode]
   - hand warmer
   - thing burner/vaporizer
   - paperweight
+  - ongoing engineering project
   - person eyeball hurter
 - you can show it to all of your friends!
 - Open source 💖
@@ -36,11 +38,15 @@ Some features:
 
 [^price]: see the cost section for caveats and which models I compared. 
 
-[^wh]: Thanks to the 2x 5Ah 21700s
+[^wh]: Thanks to the 2x 5Ah 21700s. Most 5000lm flashlights have just one 18650 or 21700 inside.
 
 [^bulk]: At the cost of an enclosure that's not very rugged.
 
 [^efficiency]: 183 lm/w quoted on the LEDs before switching and optical losses. This is comparable to or better than most commercial CoBs. 
+
+[^boostmode]: And boost mode, rather than being a temporary setting, is all the time.
+
+[^cooling]: Other flashlights this size lack active cooling.
 
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five[^five] passives to work! I evaluated a lot of different designs, see [planning](planning/).[^webench]
 
@@ -163,11 +169,13 @@ Also you probably shouldn't leave it running for more than a minute continuously
 
 If you want forced-airflow active cooling, you can get one of those 12V computer fans and just wire it to the battery in parallel with the boost load. It'll run a bit slow but it'll still run. It can fit under the heat sink without mounting holes just as a compression fit.
 
+Update: I added the fan. It makes cooling a lot less marginal. 
+
 I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
 
 Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and put those leads into the battery XT60! 
 
-Practice standard liion safety measures.
+Practice standard liion safety measures. The two previous statements are probably not widely considered to be compliant.
 
 This enclosure is not ruggedized. The electronics are exposed. It's pretty obvious, but it can't go in the rain.
 
