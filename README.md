@@ -14,11 +14,11 @@ Some features:
 - lights up a ~100x70m area quite well. Theoretical throw rating is probably 100-300m
 - XL6006 driver board designed to boost a 2x21700 pack up to the required 26v​@1.1A[^current]
 - flsh is of course a hardware project rather than a commercial project. That being said, compared to top commercial flashlights, flsh is:
-  - cheaper[^price]
-  - higher wh[^wh]
+  - several times cheaper[^price]
+  - double the wh[^wh]
   - less bulky[^bulk]
   - more efficient lm/w[^efficiency]
-  - actively cooled with a sleek fan![^cooling]
+  - actively cooled while still maintaining ultra-quiet ~20dB operation! [^cooling]
 - very impressive if you make one because it's kind of hard to make.
 - ~~bom that's hard to reproduce exactly~~ ultimate configurability through alternative sourcing. Every flsh is unique!
 - ~~worrying thermals/optical safety~~ wide variety of applications[^applications] including:
@@ -40,13 +40,13 @@ Some features:
 
 [^wh]: Thanks to the 2x 5Ah 21700s. Most 5000lm flashlights have just one 18650 or 21700 inside.
 
-[^bulk]: At the cost of an enclosure that's not very rugged.
+[^bulk]: At the cost of an enclosure that's not very rugged. Printed PLA is several times lighter than aluminum.
 
 [^efficiency]: 183 lm/w quoted on the LEDs before switching and optical losses. This is comparable to or better than most commercial CoBs.
 
-[^boostmode]: And boost mode, rather than being a temporary setting, is all the time.
+[^boostmode]: Commercial flashlights of this lumen rating usually have a temporary boost mode that goes up to 5000lm. With flsh, the only mode is boost mode.
 
-[^cooling]: Other flashlights this size lack active cooling.
+[^cooling]: Commercial flashlights of this lumen rating lack active cooling. I undervolt the fan so it's quieter.
 
 I made this because I thought it would be pretty cool. Also I got to think about designing power circuitry. I looked at a lot of different ICs before settling on the XL6006. In the end, TI and Analog both were beaten out by Shanghai Xinlong Semiconductor Technology Co., Ltd, so there you go! While the XL6006 gets a bad rap on cheap aliexpress boost boards, the chip itself will work fine if you have a good inductor etc. And it only requires like five[^five] passives to work! I evaluated a lot of different designs, see [planning](planning/).[^webench]
 
