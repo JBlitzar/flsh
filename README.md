@@ -234,7 +234,10 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 
 Look, it's under $50 !
 
-That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you.
+That's actually under half the price that [most](https://www.acebeam.com/l35-tactical-flashlight-cree-xhp703-hi) [flashlight](https://www.fenixlighting.com/products/fenix-tk35ue-v2-flashlight) [stores](https://nitecorestore.com/products/nitecore-edc35-rechargeable-edc-flashlight) will quote you, and that's including shipping[^bomshipping] in this BOM while excluding it from the commercial listings.
+
+
+[^bomshipping]: $11 shipping all the way from China, mind you
 
 ## Fabrication BOMs
 
