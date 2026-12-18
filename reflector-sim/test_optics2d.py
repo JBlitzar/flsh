@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "torch"]
-# ///
 """physics checks for the 2D tracer: exact conics must collimate / focus a point source at the focus"""
 import math
 

@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "torch", "matplotlib"]
-# ///
 """Compare the LEDiL MIRELLA-G2-S reflector with bare LEDs and the optimized polynomial reflectors (2D slices).
 
 MIRELLA is traced at --base-height (feet snipped, base ring on the board by default), then swept over base

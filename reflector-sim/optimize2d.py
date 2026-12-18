@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "scipy", "torch", "matplotlib"]
-# ///
 """Optimize mirrored degree-n Bernstein reflector walls for the row and diagonal slices (shared depth).
 
 goal "throw": peak on-axis intensity (+-2 deg), "spot": light landing within +-10 mm at 75 mm.

@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "torch"]
-# ///
 """time one optimizer evaluation (both slices, degree-6 wall) per device"""
 import sys
 import time
