@@ -1,0 +1,105 @@
+{
+ "goal": "throw",
+ "degree": 6,
+ "conic": "parabola f=6.88",
+ "depth_mm": 26.56358331443113,
+ "row_coefficients": [
+  12.526101742405526,
+  17.108573096108437,
+  20.1627978155063,
+  23.06669665158484,
+  25.62652029987731,
+  27.883200257877366,
+  29.998411800269796
+ ],
+ "diagonal_coefficients": [
+  12.500357762818291,
+  16.881605717234223,
+  20.39561728792363,
+  23.186899430472316,
+  25.607182761843077,
+  27.920949282066513,
+  29.99779289490113
+ ],
+ "evaluations": 1487,
+ "seconds": 75.91751000005752,
+ "score": "throw_gain",
+ "joint_score": {
+  "bare": 1.0103216871798,
+  "conic": 2.7181474631909985,
+  "conic fit": 2.7148645633607433,
+  "optimized": 2.8621156495229716
+ },
+ "by_slice": {
+  "bare": {
+   "row": {
+    "throw_gain": 1.0103216871798,
+    "soft_throw_gain": 1.0061847965208746,
+    "flux_within_5deg": 0.0835775,
+    "flux_within_10deg": 0.1666925,
+    "flux_out": 1.0,
+    "spot_fraction": 0.1287025,
+    "soft_spot_fraction": 0.128719677734375,
+    "flux_within_5mm": 0.0650575
+   },
+   "diagonal": {
+    "throw_gain": 1.0103216871798,
+    "soft_throw_gain": 1.0061847965208746,
+    "flux_within_5deg": 0.0835775,
+    "flux_within_10deg": 0.1666925,
+    "flux_out": 1.0,
+    "spot_fraction": 0.128155,
+    "soft_spot_fraction": 0.128135595703125,
+    "flux_within_5mm": 0.0647825
+   }
+  },
+  "conic": {
+   "row": {
+    "throw_gain": 2.828394630519649,
+    "soft_throw_gain": 2.8126214644312437,
+    "flux_within_5deg": 0.23760814453125,
+    "flux_within_10deg": 0.379181875,
+    "flux_out": 0.961698125
+   },
+   "diagonal": {
+    "throw_gain": 2.6079002958623487,
+    "soft_throw_gain": 2.413202116064808,
+    "flux_within_5deg": 0.18202451171875,
+    "flux_within_10deg": 0.3644173828125,
+    "flux_out": 0.96090765625
+   }
+  },
+  "conic fit": {
+   "row": {
+    "throw_gain": 2.827438161689436,
+    "soft_throw_gain": 2.8138612061412553,
+    "flux_within_5deg": 0.2375316015625,
+    "flux_within_10deg": 0.379190390625,
+    "flux_out": 0.9616934375
+   },
+   "diagonal": {
+    "throw_gain": 2.602290965032051,
+    "soft_throw_gain": 2.4120025771402647,
+    "flux_within_5deg": 0.18202025390625,
+    "flux_within_10deg": 0.3645215234375,
+    "flux_out": 0.96090015625
+   }
+  },
+  "optimized": {
+   "row": {
+    "throw_gain": 2.99183684447541,
+    "soft_throw_gain": 2.8775872958504296,
+    "flux_within_5deg": 0.23515587890625,
+    "flux_within_10deg": 0.3697335546875,
+    "flux_out": 0.962586875
+   },
+   "diagonal": {
+    "throw_gain": 2.7323944545705325,
+    "soft_throw_gain": 2.5307225713127024,
+    "flux_within_5deg": 0.1873455078125,
+    "flux_within_10deg": 0.35167375,
+    "flux_out": 0.96180625
+   }
+  }
+ }
+}
