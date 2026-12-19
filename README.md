@@ -81,7 +81,7 @@ Okay, so you want to actually build this thing.
 - Order the BOM. You can [combine JLC and LCSC orders](https://www.lcsc.com/help-center/notice/combine-lcsc-jlcpcb-orders) (Sean Chan method), and if you live in the US, this will save approximately five dollars while costing a week in shipping. Or, choose the shipping tier that aligns with your wallet and your deadlines.
 - LED board is an MCPCB of course.
 - You don't need a stencil for the led board, but you'll probably want one for the boost board. Get custom size > 100x100mm to save on shipping.
-- Assemble the led + boost boards according to iBOM. LEDs are symmetrical except for a bump on one of the bottom pads, but datasheet will tell you which orientation works. The testpoint pairs on the eight outer LEDs help you verify this. Using 5A-capable wires, route LED+ through H1 to VCC, and LED- through H2 to GND.
+- Assemble the led + boost boards according to iBOM. LEDs are symmetrical except for a bump on one of the bottom pads, but datasheet will tell you which orientation works. The testpoint pairs on the eight outer LEDs help you verify this with a multimeter, since the internal reverse diode on each led gives you a ~0.3v drop. Using 5A-capable wires, route LED+ through H1 to VCC, and LED- through H2 to GND.
 - Go to the onshape link shared in `CAD/README.md`
 - Print the following parts:
   - "master sketch+led cover"
@@ -121,7 +121,7 @@ Okay, so you want to actually build this thing.
   - Clean emitters:
     - Unplug XT60, unscrew top nuts, untape optic, gently brush/scrape emitters with isopropanol until clean, wait for it to evaporate, and reassemble. Then, with XT60 still unplugged, test VIN/GND at a low current on the bench (say, 7.4V, 0.1A). Increase current with a cap of 0.5A until light comes out. Don't stare at the beam directly. Verify using a camera that all nine LEDs are indeed emitting. Then, reassemble fully.
   - Charging:
-    - Unplug XT60, turn on switch, and attach bench leads to the battery-side XT60. Set bench to 8.4V/2A (or 2.5A as the max if you're in a hurry) and keep it cooking until current drops under 250mA. Always monitor and stop if it gets hot.
+    - Unplug XT60, turn on switch, and attach bench leads to the battery-side XT60. Set bench to CV/CC 8.4V/2A (1A as what's technically recommended. 2.5A as the max if you're in a hurry) and leave it to charge until current drops under 250mA. Monitor continuously and stop if it gets hot.
 
 ## Schematics
 
@@ -167,14 +167,13 @@ Okay, so you want to actually build this thing.
 
 ## On safety / potential mods
 
-It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. Get a heat sink to stick on the back and use thermal paste. If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol)
+It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. The thermal management included is not optional! If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol though)
 
-Also you probably shouldn't leave it running for more than two minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
-
+Also you probably shouldn't leave it running for more than a few minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
 I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
 
-Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and put those leads into the battery XT60!
+Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and clip the bench leads straight into the female XT60!
 
 Practice standard liion safety measures. The two previous statements are probably not widely considered to be compliant.
 
