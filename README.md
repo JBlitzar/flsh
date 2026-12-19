@@ -91,7 +91,7 @@ Okay, so you want to actually build this thing.
   - "fan spacer"
   - "screw spacers"
 - PLA should be fine, since I've designed it such that none of the PLA touches the parts that get hot. Choose the "0.08mm BBL@extra fine" slicer preset if you want more detail on the knurling. Enable outer brim on the screw spacers. Print the tube upside down with supports.
-- Get eight m3 screws (35mm+ length) and 17 nuts. Put the boost front/back together, then put the screws in and add the nuts.
+- Get eight m3 screws (4x35mm, 4x60mm) and 17 nuts. Put the boost front/back together, then put the screws in and add the nuts.
 - Put thermal paste + heat sink together onto the LED board.
 - Add nuts that the fan will sit on
   - add the fan spacer
