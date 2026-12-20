@@ -15,9 +15,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import torch
 
 import optics
+from reflector import ProfileWall, reflective_profile, trace
 
 DRAWING_URL = ("https://www.ledil.com/data/prod/Mirella/15558/"
                "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf")
@@ -41,58 +41,13 @@ def profile():
     return z, r
 
 
-class MirellaWall:
+class MirellaWall(ProfileWall):
     """revolved piecewise-linear r(z); wall z = 0 is the bottom lip, which sits at board height lip_height"""
 
     def __init__(self, base_height, device):
         z, r = profile()
         self.base_height = base_height
-        self.lip_height = float(base_height + z[0])
-        self.z = torch.tensor(z - z[0], dtype=torch.float32, device=device)
-        self.r = torch.tensor(r, dtype=torch.float32, device=device)
-        self.slopes = (self.r[1:] - self.r[:-1]) / (self.z[1:] - self.z[:-1])
-        self.depth = float(self.z[-1])
-        self.name = f"MIRELLA base={base_height:.2f}"
-
-    def _segment(self, z):
-        if not torch.is_tensor(z):
-            z = torch.as_tensor(z, dtype=torch.float32, device=self.z.device)
-        return (torch.searchsorted(self.z, z.contiguous()) - 1).clamp(0, len(self.slopes) - 1)
-
-    def radius(self, z, c4=None, c8=None):
-        i = self._segment(z)
-        return self.r[i] + self.slopes[i] * (z - self.z[i])
-
-    def slope(self, z):
-        return self.slopes[self._segment(z)]
-
-    def gradient(self, z, c4, s4, c8, s8):
-        return self.slope(z), torch.zeros_like(z)
-
-    def radius_at(self, z, phi):
-        return self.radius(z)
-
-
-def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False):
-    """optics.trace in board coordinates; rays below the lip advance to its plane and are lost
-    if they reach it outside the lip radius (base underside or recess wall)"""
-    ox, oy, oz, dx, dy, dz = rays
-    rise = (wall.lip_height - oz).clamp(min=0)
-    lip_x = ox + dx / dz.clamp(min=1e-6) * rise
-    lip_y = oy + dy / dz.clamp(min=1e-6) * rise
-    blocked = torch.hypot(lip_x, lip_y) > wall.r[0]
-    start = (lip_x, lip_y, oz + rise - wall.lip_height, dx, dy, dz)
-    state, weight, path = optics.trace(wall, start, reflectance=reflectance, record=record)
-    state = (state[0], state[1], state[2] + wall.lip_height, state[3], state[4], state[5])
-    if record:
-        path = [(ox.clone(), oy.clone(), oz.clone())] + [(x, y, z + wall.lip_height) for x, y, z in path]
-    return state, torch.where(blocked, torch.zeros_like(weight), weight), path
-
-
-def reflective_profile(wall):
-    """(radius, z) of the reflective surface in board coordinates"""
-    z, r = profile()
-    return r, z + wall.base_height
+        super().__init__(z + base_height, r, name=f"MIRELLA base={base_height:.2f}", device=device)
 
 
 def outline(wall):

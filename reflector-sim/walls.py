@@ -6,7 +6,7 @@ import torch
 
 from optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
 
-MIN_RADIUS = 12.5  # 1206 caps reach 11.4 mm from center
+MIN_RADIUS = 7.5  # 15 mm minimum opening diameter; clears the outer package corners (~7 mm radius)
 
 
 def depth_limit(max_radius):
@@ -42,6 +42,10 @@ class FreeformWall:
     def coefficient_table(self):
         """(3, degree+1) Bernstein coefficients of a0, a4, a8, for the fused hit kernel"""
         return torch.stack([torch.stack(c) for c in self.terms])
+
+    def is_axisymmetric(self, atol=1e-5):
+        """true when the azimuthal terms vanish, as for a single revolved profile"""
+        return all(float(torch.stack(c).abs().max()) <= atol for c in self.terms[1:])
 
     def radius(self, z, c4, c8):
         u = z / self.depth
@@ -143,7 +147,10 @@ def fit_bernstein(z, r, depth, degree, max_radius):
     return np.clip(np.linalg.lstsq(basis, np.asarray(r), rcond=None)[0], MIN_RADIUS, max_radius)
 
 
-def wall_from_parameters(parameters, degree, device):
-    """parameters = [depth, row (degree+1), middle (degree+1), diagonal (degree+1)]"""
+def wall_from_parameters(parameters, degree, device, freeform=True):
+    """parameters = [depth, coefficients] for a revolved profile, or [depth, row, middle, diagonal] for freeform"""
     n = degree + 1
-    return FreeformWall(parameters[0], parameters[1:1 + n], parameters[1 + n:1 + 2 * n], parameters[1 + 2 * n:], device)
+    if freeform:
+        return FreeformWall(parameters[0], parameters[1:1 + n], parameters[1 + n:1 + 2 * n], parameters[1 + 2 * n:], device)
+    coefficients = parameters[1:1 + n]
+    return FreeformWall(parameters[0], coefficients, coefficients, coefficients, device)

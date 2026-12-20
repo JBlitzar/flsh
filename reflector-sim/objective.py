@@ -8,8 +8,8 @@ from walls import wall_from_parameters
 SOFT_SCORE = {"throw": optics.soft_throw_gain, "spot": optics.soft_spot_fraction}
 
 
-def soft_score(parameters, degree, rays, goal, device):
-    state, weight, _ = optics.trace(wall_from_parameters(parameters, degree, device), rays)
+def soft_score(parameters, degree, rays, goal, device, freeform=True):
+    state, weight, _ = optics.trace(wall_from_parameters(parameters, degree, device, freeform), rays)
     return SOFT_SCORE[goal](state, weight)
 
 

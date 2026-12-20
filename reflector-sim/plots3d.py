@@ -92,11 +92,16 @@ def plot_wall(wall, depth, path, device):
 
     profile = figure.add_subplot(1, 2, 2)
     heights = np.linspace(0, depth, 200)
-    for degrees in (0.0, 22.5, 45.0):
-        radius = radius_at(wall, heights, np.full_like(heights, np.radians(degrees)), device)
-        profile.plot(radius, heights, lw=2, label=f"phi = {degrees:g} deg")
-    profile.set(xlabel="wall radius (mm)", ylabel="z (mm)", title="profile vs azimuth")
-    profile.legend()
+    if wall.is_axisymmetric():
+        radius = radius_at(wall, heights, np.zeros_like(heights), device)
+        profile.plot(radius, heights, lw=2, label="r(z)")
+        profile.set(xlabel="wall radius (mm)", ylabel="z (mm)", title="radius vs height")
+    else:
+        for degrees in (0.0, 22.5, 45.0):
+            radius = radius_at(wall, heights, np.full_like(heights, np.radians(degrees)), device)
+            profile.plot(radius, heights, lw=2, label=f"phi = {degrees:g} deg")
+        profile.set(xlabel="wall radius (mm)", ylabel="z (mm)", title="profile vs azimuth")
+        profile.legend()
     profile.grid(alpha=0.3)
     figure.tight_layout()
     figure.savefig(path, dpi=130)

@@ -25,19 +25,12 @@ import objective
 EVALUATIONS_PER_SCORE = 1  # number of full ray sets to evaluate per objective call during optimization
 
 
-def make_wall_from_params(params, degree, device):
-    """parameters = [depth, row (degree+1), mid (degree+1), diagonal (degree+1)]"""
-    n = degree + 1
-    return walls.FreeformWall(
-        params[0],
-        params[1:1+n],
-        params[1+n:1+2*n],
-        params[1+2*n:1+3*n],
-        device
-    )
+def make_wall_from_params(params, degree, device, freeform=True):
+    """parameters = [depth, coefficients] for revolution, or [depth, row, middle, diagonal] for freeform"""
+    return walls.wall_from_parameters(params, degree, device, freeform)
 
 
-def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=EVALUATIONS_PER_SCORE):
+def evaluate_with_optimizer(goal, degree, rays, device, params, freeform, evals_per_score=EVALUATIONS_PER_SCORE):
     """Return (-aggregate_score, -gradient) for L-BFGS-B.
 
     The aggregate_score is the average of evals_per_score internal soft scores.
@@ -49,7 +42,7 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=
     total_gram = 0.0
 
     for _ in range(evals_per_score):
-        score = objective.soft_score(p_tensor, degree, rays, goal, device)
+        score = objective.soft_score(p_tensor, degree, rays, goal, device, freeform)
         score.backward()
         total_log_score += float(score.detach())
         total_gram += p_tensor.grad
@@ -63,23 +56,24 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=
     return -avg_score, -avg_grad
 
 
-def choose_seed(profiles, degree, max_radius, depth_cap, rays, goal, device):
+def choose_seed(profiles, degree, max_radius, depth_cap, rays, goal, device, freeform):
     """fit every candidate conic and keep the one that scores best on the optimizer rays"""
     best = None
     for name, depth, z, r in profiles:
         coefficients = walls.fit_bernstein(z, r, depth, degree, max_radius)
-        seed = np.concatenate([[depth], coefficients, coefficients.copy(), coefficients.copy()])
+        copies = [coefficients.copy(), coefficients.copy()] if freeform else []
+        seed = np.concatenate([[depth], coefficients, *copies])
         seed[0] = np.clip(seed[0], 5.0, depth_cap)
         seed[1:] = np.clip(seed[1:], walls.MIN_RADIUS, max_radius)
         with torch.no_grad():
             score = float(objective.soft_score(torch.tensor(seed, dtype=torch.float32, device=device),
-                                               degree, rays, goal, device))
+                                               degree, rays, goal, device, freeform))
         if best is None or score > best[0]:
             best = (score, name, seed)
     return best
 
 
-def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_count=200_000,
+def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=False, seed_ray_count=200_000,
         evals_per_score=EVALUATIONS_PER_SCORE):
     """Run a single optimization for the given goal and maximum opening diameter."""
 
@@ -93,7 +87,8 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_coun
     if not profiles:
         raise ValueError(f"No valid starting profiles for goal={goal}, aperture={max_aperture} mm")
 
-    seed_score, seed_name, seed = choose_seed(profiles, degree_int, max_radius, depth_cap, rays, goal, device)
+    seed_score, seed_name, seed = choose_seed(profiles, degree_int, max_radius, depth_cap, rays, goal,
+                                              device, freeform)
 
     # Iteration budget, not wall-clock time: converged runs stop well before this cap
     start_time = time.time()
@@ -104,11 +99,11 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_coun
     bounds = [
         [5.0, depth_cap],  # depth
     ]
-    bounds.extend([[walls.MIN_RADIUS, max_radius]] * (3 * n))  # coefficients
+    bounds.extend([[walls.MIN_RADIUS, max_radius]] * (3 * n if freeform else n))  # coefficients
 
     # Define evaluation function explicitly with parameters captured by value
     def evaluate_for_minimize(params):
-        return evaluate_with_optimizer(goal, degree_int, rays, device, params, evals_per_score)
+        return evaluate_with_optimizer(goal, degree_int, rays, device, params, freeform, evals_per_score)
 
     result = minimize(
         evaluate_for_minimize,
@@ -136,10 +131,14 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_coun
         result.x = p_final
 
     # Build final output array (- this is what walls.py expects)
-    full_params = np.concatenate([[p_final[0]], p_final[1:1+n], p_final[1+n:1+2*n], p_final[1+2*n:1+3*n]])
+    full_params = np.asarray(p_final).copy()
+    row = p_final[1:1 + n]
+    middle = p_final[1 + n:1 + 2 * n] if freeform else row
+    diagonal = p_final[1 + 2 * n:1 + 3 * n] if freeform else row
 
     with torch.no_grad():
-        final_wall = make_wall_from_params(torch.tensor(p_final, dtype=torch.float32, device=device), degree_int, device)
+        final_wall = make_wall_from_params(torch.tensor(p_final, dtype=torch.float32, device=device),
+                                           degree_int, device, freeform)
         z_grid = torch.linspace(0, float(p_final[0]), 201, device=device)
         phi_grid = torch.linspace(0, math.pi / 4, 181, device=device)
         zz, pp = torch.meshgrid(z_grid, phi_grid, indexing="ij")
@@ -147,15 +146,16 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_coun
 
     output = {
         'goal': goal,
+        'mode': 'freeform' if freeform else 'revolution',
         'degree': degree_int,
         'max_aperture_mm': float(max_aperture),
         'aperture_mm': aperture,
         'seed_profile': seed_name,
         'seed_score': float(seed_score),
         'depth_mm': float(p_final[0]),
-        'row_coefficients': p_final[1:1+n].tolist(),
-        'middle_coefficients': p_final[1+n:1+2*n].tolist(),
-        'diagonal_coefficients': p_final[1+2*n:1+3*n].tolist(),
+        'row_coefficients': row.tolist(),
+        'middle_coefficients': middle.tolist(),
+        'diagonal_coefficients': diagonal.tolist(),
         'evaluations': int(result.nfev),
         'iterations': int(result.nit),
         'opt_seconds': round(opt_time, 2),
@@ -165,10 +165,10 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_coun
     return full_params, output
 
 
-def run_with_validation(goal, degree_int, params, ray_count, device):
+def run_with_validation(goal, degree_int, params, ray_count, device, freeform=False):
     """Run a fresh evaluation on the final wall and return optical metrics."""
     params_t = torch.tensor(params, dtype=torch.float32, device=device)
-    wall = make_wall_from_params(params_t, degree_int, device)
+    wall = make_wall_from_params(params_t, degree_int, device, freeform)
 
     with torch.no_grad():
         # Seeds differ from the optimization rays (seed 1) so this is a real held-out check
@@ -188,10 +188,10 @@ def run_with_validation(goal, degree_int, params, ray_count, device):
     return merged
 
 
-def write_plots(goal, degree, params, folder, device, ray_count):
+def write_plots(goal, degree, params, folder, device, ray_count, freeform=False):
     """3D wall, ray and far-field figures next to summary.json"""
     import plots3d
-    wall = make_wall_from_params(torch.tensor(params, dtype=torch.float32, device=device), degree, device)
+    wall = make_wall_from_params(torch.tensor(params, dtype=torch.float32, device=device), degree, device, freeform)
     plots3d.make_plots(wall, float(params[0]), goal, folder, device, ray_count)
 
 
@@ -203,6 +203,8 @@ def main():
                         help="iteration budget (L-BFGS-B max iterations = budget * rays / seed rays * 4)")
     parser.add_argument("--max-aperture", type=float, default=60.0,
                         help="maximum reflector opening diameter in mm")
+    parser.add_argument("--freeform", action="store_true",
+                        help="optimize the optional 3-profile freeform basis instead of one revolved profile")
     parser.add_argument("--rays", type=int, default=200000, help="rays per evaluation")
     parser.add_argument("--device", default="auto", help="mps|cuda|cpu")
     parser.add_argument("--sweep", action="store_true", help="optimize degrees 2-10, budget each")
@@ -216,7 +218,7 @@ def main():
         for degree in range(2, 11):
             print(f"\n=== Sweeping degree {degree} (goal: {args.goal}) ===")
             try:
-                opt_result = run(args.goal, degree, args.budget, args.max_aperture, args.rays, device)
+                opt_result = run(args.goal, degree, args.budget, args.max_aperture, args.rays, device, args.freeform)
 
                 # If run returns tuple (params, metadata), unpack it
                 full_params, metadata = opt_result if isinstance(opt_result, tuple) else (None, opt_result)
@@ -228,13 +230,13 @@ def main():
                 deg_dir.mkdir(exist_ok=True)
                 (deg_dir / "summary.json").write_text(json.dumps(metadata, indent=1))
 
-                print(json.dumps({k: metadata[k] for k in ('degree', 'depth_mm', 'evaluations', 'iterations', 'opt_seconds', 'joint_score')}, indent=1))
+                print(json.dumps({k: metadata[k] for k in ('mode', 'degree', 'depth_mm', 'evaluations', 'iterations', 'opt_seconds', 'joint_score')}, indent=1))
             except Exception as e:
                 print(f"Degree {degree} failed: {e}")
 
         return
 
-    full_params, metadata = run(args.goal, args.degree, args.budget, args.max_aperture, args.rays, device)
+    full_params, metadata = run(args.goal, args.degree, args.budget, args.max_aperture, args.rays, device, args.freeform)
 
     # Write summary (metadata only)
     out_dir = Path(__file__).parent / "output" / args.goal
@@ -242,19 +244,19 @@ def main():
     (out_dir / "summary.json").write_text(json.dumps(metadata, indent=1))
 
     # Validation on fresh rays
-    validation = run_with_validation(args.goal, args.degree, full_params, args.rays, device)
+    validation = run_with_validation(args.goal, args.degree, full_params, args.rays, device, args.freeform)
     validation_path = out_dir / "validation.json"
     validation_path.write_text(json.dumps(validation, indent=1))
 
     summary = {k: metadata[k] for k in (
-        'goal', 'degree', 'max_aperture_mm', 'aperture_mm', 'depth_mm', 'seed_profile', 'evaluations',
+        'goal', 'mode', 'degree', 'max_aperture_mm', 'aperture_mm', 'depth_mm', 'seed_profile', 'evaluations',
         'iterations', 'opt_seconds', 'joint_score'
     )}
     summary['validation_score'] = validation['validation_score']
     summary['validation_flux_out'] = validation['validation_flux_out']
     print(json.dumps(summary, indent=1))
 
-    write_plots(args.goal, args.degree, full_params, out_dir, device, args.rays)
+    write_plots(args.goal, args.degree, full_params, out_dir, device, args.rays, args.freeform)
     print(f"wrote 3D figures to {out_dir}")
 
 if __name__ == "__main__":
