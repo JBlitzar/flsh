@@ -191,6 +191,8 @@ Have fun!
 
 Don't just take it from me! See what people are saying about flsh:
 
+> this is fucking insane
+
 > nicee
 
 > YOOOO
@@ -199,7 +201,7 @@ Don't just take it from me! See what people are saying about flsh:
 
 > Have you set anything on fire with it
 
-> what
+> this is awesome, keep up the good work
 
 > good golly
 
@@ -210,6 +212,11 @@ Don't just take it from me! See what people are saying about flsh:
 > That's crazy / W project
 
 > wait / that's actually a lot
+
+> this is cool and definitely dangerous
+
+> type of people you have a strange feeling that they'll become genuine villains someday
+
 
 ## About cost
 
