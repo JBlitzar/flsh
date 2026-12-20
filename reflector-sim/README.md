@@ -8,9 +8,9 @@ Needs [uv](https://docs.astral.sh/uv/). Run from this folder:
 
 ```bash
 uv run --script test_optics.py
-uv run --script optimize.py throw --max-aperture 60
-uv run --script optimize.py spot --max-aperture 60
-uv run --script optimize.py throw --max-aperture 60 --freeform
+uv run --script optimize.py throw --max-aperture 80
+uv run --script optimize.py spot --max-aperture 80
+uv run --script optimize.py throw --max-aperture 80 --freeform
 uv run --script compare_mirella.py
 ```
 
@@ -20,7 +20,7 @@ Each run writes `output/<goal>/summary.json`, `validation.json`, `wall3d.png`, `
 
 Options:
 
-- `--max-aperture 60`: maximum reflector opening diameter in mm. This is the only user-set size constraint. The optimizer chooses the wall depth, bounded by `walls.depth_limit(max_radius)`: the deeper of the f_min parabola and the spot ellipsoid apex.
+- `--max-aperture 80`: maximum reflector opening diameter in mm. This is the only user-set size constraint. The optimizer chooses the wall depth, bounded by `walls.depth_limit(max_radius)`: the deeper of the f_min parabola and the spot ellipsoid apex.
 - `--degree 6`: Bernstein polynomial degree.
 - `--freeform`: optimize three Bernstein profiles (row, 22.5 deg, diagonal) instead of one revolved profile.
 - `--budget 30`: iteration budget, not wall-clock seconds. It becomes `budget * rays / seed_rays * 4` L-BFGS-B iterations; converged runs stop on `ftol`/`gtol` long before the cap (typically 6-9 iterations, 3-5 s at 200k rays on MPS).
@@ -51,18 +51,18 @@ The aperture is a diameter; the wall radius bound is half of it. `MIN_RADIUS = 7
 - `throw_gain`: mean intensity within $\pm 1.5^\circ$ relative to bare LEDs, used as a stable proxy for the peak candela that sets flashlight throw. Flashlight throw scales with its square root: `ANSI FL1 throw = 2 * sqrt(peak candela)`. `soft_throw_gain` is the Gaussian-window version used for optimization and validation.
 - `spot_fraction`: fraction of emitted light landing within $\pm 10$ mm at 75 mm distance. Bare LEDs give 1.7%.
 
-Current results at 60 mm aperture, degree 6 (revolved wall, held-out rays):
+Current results at 80 mm aperture, degree 6 (revolved wall, held-out rays):
 
 | goal | validation score | other metrics | depth |
 |---|---|---|---|
-| throw | `soft_throw_gain` 17.88 | `throw_gain` 23.86, `flux_out` 0.856 | 53.38 mm |
-| spot | `soft_spot_fraction` 34.59% | `spot_fraction` 34.90%, `flux_out` 0.904 | 37.52 mm |
+| throw | `soft_throw_gain` 25.80 | `throw_gain` 34.44, `flux_out` 0.834 | 98.14 mm |
+| spot | `soft_spot_fraction` 36.36% | `spot_fraction` 36.75%, `flux_out` 0.914 | 37.65 mm |
 
-`validation_score` uses Sobol seed 102; the other metrics use seed 101. Both runs start from an exact conic and improve on it (training seed scores: throw 16.35, spot 34.53%). The 60 mm input produces a 59.9 mm wall for throw and a 57.8 mm wall for spot; `summary.json` reports the achieved `aperture_mm`.
+`validation_score` uses Sobol seed 102; the other metrics use seed 101. Both runs start from an exact conic and improve on it (training seed scores: throw 25.28, spot 36.23%). The 80 mm input produces an 80.0 mm wall for throw and a 66.8 mm wall for spot; `summary.json` reports the achieved `aperture_mm`.
 
-`--freeform` is within noise of revolution: throw 17.97 soft / 23.65 hard / 0.857 flux at 52.84 mm deep; spot 34.93% / 35.27% / 0.903 at 37.46 mm deep.
+`--freeform` is within about 1 point of revolution: throw 25.97 soft / 35.36 hard / 0.837 flux at 98.08 mm deep; spot 36.67% / 37.20% / 0.914 at 37.55 mm deep (about +0.3 points for spot).
 
-Allow more aperture (for example `--max-aperture 100`) to trade a larger reflector for a deeper, higher-gain wall: 36.36 soft throw, 48.52 hard throw and 0.875 flux at 102.9 mm deep.
+For a larger build, `--max-aperture 100` gives 36.36 soft throw, 48.52 hard throw and 0.875 flux at 102.9 mm deep. The 80 mm default is about 45% above the earlier 60 mm wall (17.88 soft) and stays under 100 mm deep; 100 mm adds another 40% but becomes a 100 mm can.
 
 For reference, the same 3D model gives the LEDiL MIRELLA-G2-S (base ring on the board, 85% metallization) 6.02x hard throw gain, 7.5% spot fraction and 0.869 flux at 75 mm.
 
@@ -70,11 +70,11 @@ For reference, the same 3D model gives the LEDiL MIRELLA-G2-S (base ring on the 
 
 A 60 mm circle has area 2827 mm$^2$. A 60 mm square has 3600 mm$^2$ (+27%), and the square inscribed in the circle has 1800 mm$^2$ (-36%). A square cannot be a parabola at every azimuth with one depth and a planar rim: its diagonal radius is $\sqrt{2}$ times its row radius, so the diagonal slope differs and corner-collected rays leave off-axis.
 
-A one-off square-constrained run (degree 6, 200k rays, with the older 12.5 mm throat bound) seeded the optimized round row profile scaled to a 60 mm square boundary (row radius 30 mm, diagonal 42.4 mm), then optimized depth and all three profiles with those per-azimuth bounds. It converged to 27.53 mm deep, row 30.0 mm and diagonal 40.8 mm, and scored 5.96 soft throw, 6.7-6.9 hard throw and 0.936 flux on held-out rays. The current round wall scores 17.86 / 23.60 / 0.858 even though the square has 27% more area.
+A one-off square-constrained run (degree 6, 200k rays, with the older 12.5 mm throat bound) seeded the optimized round row profile scaled to a 60 mm square boundary (row radius 30 mm, diagonal 42.4 mm), then optimized depth and all three profiles with those per-azimuth bounds. It converged to 27.53 mm deep, row 30.0 mm and diagonal 40.8 mm, and scored 5.96 soft throw, 6.7-6.9 hard throw and 0.936 flux on held-out rays. The 60 mm round wall scores 17.86 / 23.60 / 0.858 even though the square has 27% more area.
 
 ## Commercial reflectors
 
-The 60 mm custom wall is not the only option. These are round, narrow-beam COB reflectors with a 60-110 mm opening and a bottom aperture of at least 15 mm, so they clear the LED packages. Dimensions are from the drawings; beam angles are the manufacturers' FWHM figures.
+The 80 mm custom wall is not the only option. These are round, narrow-beam COB reflectors with a 60-110 mm opening and a bottom aperture of at least 15 mm, so they clear the LED packages. Dimensions are from the drawings; beam angles are the manufacturers' FWHM figures.
 
 | maker | part | OD x height (mm) | bottom opening (mm) | FWHM | material | source |
 |---|---|---|---|---|---|---|
@@ -98,7 +98,7 @@ The drawings are not committed. Download and hash-check them into the gitignored
 
 ```bash
 uv run --script fetch_datasheets.py
-uv run --script optimize.py throw --max-aperture 60
+uv run --script optimize.py throw --max-aperture 80
 uv run --script compare_reflectors.py --check
 ```
 
@@ -116,12 +116,12 @@ Held-out results (400k rays, base at PCB level):
 
 | reflector | soft throw | hard +/-1.5 deg | flux out |
 |---|---|---|---|
-| custom 60 mm revolved wall | 17.86 | 23.60 | 0.858 |
+| custom 80 mm revolved wall | 25.97 | 34.39 | 0.834 |
 | Optosource BR07515-C1C | 18.39 | 20.45 | 0.878 |
 | Optosource BR06215-C1C | 6.00 | 6.02 | 0.893 |
 | Optosource HG08515-C1C | 6.70 | 6.88 | 0.919 |
 
-The 75 mm BR075 is the closest off-the-shelf match: it has a slightly higher soft peak than the custom wall, a lower hard +/-1.5 deg gain, and a small flux advantage before the clear cover is counted. It is 75 mm across and 65 mm deep, versus 60 mm and 53 mm for the custom wall. Raising it 1 mm off the PCB for a holder drops it to 17.65 soft / 20.00 hard / 0.850 flux. The smaller 62 mm and shallower 85 mm cones are not competitive.
+Of the simulated commercial parts, the 75 mm BR075 is still the closest, but at the production 80 mm it is clearly behind: 18.39 soft / 20.45 hard / 0.878 flux versus 25.97 / 34.39 / 0.834 for the custom wall. It is 75 mm across and 65 mm deep, versus 80 mm and 98 mm. It does have higher modeled flux before its clear cover is counted; the deeper custom wall loses more light over its longer path. Raising it 1 mm off the PCB for a holder drops it to 17.65 soft / 20.00 hard / 0.850 flux. The 62 mm and 85 mm cones are not competitive.
 
 ## MIRELLA comparison
 

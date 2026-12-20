@@ -28,7 +28,7 @@ import optics
 import walls
 
 COLORS = {"bare": "0.6", "optimized": "tab:red"}
-VIEW_LIMIT = 40.0  # mm, rays are cut off at this horizontal distance in the 3D ray plots
+VIEW_LIMIT = 40.0  # mm, minimum horizontal extent of the 3D ray plots; larger walls widen it
 
 
 # ---------------------------------------------------------------- wall helpers
@@ -122,15 +122,16 @@ def plot_rays(wall, depth, goal, path, device, count=150):
     with torch.no_grad():
         state, weight, history = optics.trace(wall, rays, record=True)
     stop = optics.SPOT_DISTANCE if goal == "spot" else depth + 25.0
+    x, y, z, r = surface_grid(wall, depth, device, n_z=30, n_phi=121)
+    limit = max(VIEW_LIMIT, float(np.ceil(1.15 * r.max() / 5) * 5))
     points = np.stack([np.stack([c.cpu().numpy() for c in p], axis=-1) for p in history])  # (bounces+1, N, 3)
-    end = ray_end(state, stop, VIEW_LIMIT)
+    end = ray_end(state, stop, limit)
     escaped = weight.cpu().numpy() > 0
     good = [np.vstack([points[:, i], end[i]]) for i in range(len(escaped)) if escaped[i]]
     lost = [points[:, i] for i in range(len(escaped)) if not escaped[i]]
     if not good:
         print("WARNING: none of the traced rays escaped the reflector; check the wall parameters in summary.json")
 
-    x, y, z, _ = surface_grid(wall, depth, device, n_z=30, n_phi=121)
     angles = np.linspace(0, 2 * np.pi, 100)
 
     figure = plt.figure(figsize=(14, 7))
@@ -147,7 +148,7 @@ def plot_rays(wall, depth, goal, path, device, count=150):
         if goal == "spot":
             axis.plot(optics.SPOT_RADIUS * np.cos(angles), optics.SPOT_RADIUS * np.sin(angles),
                       np.full_like(angles, stop), "g", lw=3)
-        equal_box(axis, VIEW_LIMIT, stop)
+        equal_box(axis, limit, stop)
         axis.view_init(elev=elev, azim=azim)
     figure.suptitle(f"{goal}: {escaped.mean():.0%} of {len(escaped)} traced rays exit with flux "
                     f"(orange = escaped, gray = absorbed)")

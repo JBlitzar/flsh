@@ -1,11 +1,11 @@
 {
- "throw_gain": 23.860884174484127,
- "soft_throw_gain": 17.897504806518555,
- "flux_within_5deg": 0.084535361328125,
- "flux_within_10deg": 0.29533669921875,
- "spot_fraction": 0.060502255859375,
- "soft_spot_fraction": 0.061179012060165405,
- "flux_out": 0.856239296875,
- "validation_score": 17.875202178955078,
- "validation_flux_out": 0.8561734375
+ "throw_gain": 34.44422591103529,
+ "soft_throw_gain": 25.977436065673828,
+ "flux_within_5deg": 0.146049228515625,
+ "flux_within_10deg": 0.417321953125,
+ "spot_fraction": 0.062899248046875,
+ "soft_spot_fraction": 0.06360331177711487,
+ "flux_out": 0.834365625,
+ "validation_score": 25.797143936157227,
+ "validation_flux_out": 0.83428875
 }

@@ -42,7 +42,7 @@ def main():
     root = Path(__file__).parent
     summary_path = root / "output" / "throw" / "summary.json"
     if not summary_path.exists():
-        print("run `uv run --script optimize.py throw --max-aperture 60` first", file=sys.stderr)
+        print("run `uv run --script optimize.py throw --max-aperture 80` first", file=sys.stderr)
         return 1
     summary = json.loads(summary_path.read_text())
     params = [summary["depth_mm"], *summary["row_coefficients"]]
@@ -50,7 +50,8 @@ def main():
         params += summary["middle_coefficients"] + summary["diagonal_coefficients"]
     wall = walls.wall_from_parameters(torch.tensor(params, dtype=torch.float32, device=device),
                                       summary["degree"], device, summary.get("mode") == "freeform")
-    rows = [("custom 60 mm revolved wall", *measure(wall, args.rays, args.seed, device))]
+    custom = f"custom {summary['aperture_mm']:g} mm revolved wall"
+    rows = [(custom, *measure(wall, args.rays, args.seed, device))]
 
     for key in EXPECTED:
         z, r = load_profile(root / "profiles" / f"{key}.csv")

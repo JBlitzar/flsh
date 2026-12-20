@@ -19,7 +19,7 @@ The script verifies SHA-256 hashes, so an upstream drawing change is reported in
 Regenerate the commercial table and check it against `README.md`:
 
 ```bash
-uv run --script optimize.py throw --max-aperture 60
+uv run --script optimize.py throw --max-aperture 80
 uv run --script compare_reflectors.py --check
 ```
 

@@ -76,7 +76,7 @@ def plot_rays(mirella_wall, throw_wall, rays, path, device, count=150):
             x, y, z, _ = plots3d.surface_grid(wall, float(wall.depth), device, n_z=30, n_phi=121)
             axis.plot_surface(x, y, z, color="0.55", alpha=0.35, linewidth=0, shade=False)
             axis.plot(x[-1], y[-1], z[-1], "k", lw=1.5)
-            limit = 32.0
+            limit = max(32.0, float(np.ceil(1.15 * np.hypot(x, y).max() / 5) * 5))
         subset = tuple(r[:count] for r in rays)
         state, weight, history = trace(wall, subset, record=True)
         stop = float(wall.depth) + 25.0

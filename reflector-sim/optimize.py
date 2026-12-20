@@ -1,9 +1,9 @@
 """3D Monte Carlo raytracer and polynomial optimizer for the flsh LED board.
 
 Usage:
-    uv run --script optimize.py throw --max-aperture 60 --rays 200000
-    uv run --script optimize.py spot --max-aperture 60 --rays 200000
-    uv run --script optimize.py --sweep --max-aperture 60
+    uv run --script optimize.py throw --max-aperture 80 --rays 200000
+    uv run --script optimize.py spot --max-aperture 80 --rays 200000
+    uv run --script optimize.py --sweep --max-aperture 80
 
 Depth is an optimizer variable: it is bounded by the deepest exact conic that fits the aperture.
 """
@@ -201,7 +201,7 @@ def main():
     parser.add_argument("--degree", type=int, default=6, help="polynomial degree")
     parser.add_argument("--budget", type=float, default=30,
                         help="iteration budget (L-BFGS-B max iterations = budget * rays / seed rays * 4)")
-    parser.add_argument("--max-aperture", type=float, default=60.0,
+    parser.add_argument("--max-aperture", type=float, default=80.0,
                         help="maximum reflector opening diameter in mm")
     parser.add_argument("--freeform", action="store_true",
                         help="optimize the optional 3-profile freeform basis instead of one revolved profile")
