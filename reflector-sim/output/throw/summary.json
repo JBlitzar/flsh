@@ -36,7 +36,6 @@
  ],
  "evaluations": 78,
  "iterations": 6,
- "opt_seconds": 4.82,
  "joint_score": 25.95000648498535,
  "final_gradient_l2": 2.493596775001215
 }

@@ -46,6 +46,14 @@ radius_z, radius_phi = wall.gradient(z, c4, s4, c8, s8)
 assert abs(float(radius_z - (wall.radius_at(z + h, phi) - wall.radius_at(z - h, phi)) / (2 * h))) < 1e-3
 assert abs(float(radius_phi - (wall.radius_at(z, phi + h) - wall.radius_at(z, phi - h)) / (2 * h))) < 1e-2
 
+rays_same = optics.sample_rays(4096, 7, DEVICE)
+rays_again = optics.sample_rays(4096, 7, DEVICE)
+rays_other = optics.sample_rays(4096, 8, DEVICE)
+assert all(torch.equal(a, b) for a, b in zip(rays_same, rays_again))
+assert any(not torch.equal(a, b) for a, b in zip(rays_same, rays_other))
+sample_wall = walls.paraboloid(8.0, 1.0, 30.0)
+assert optics.metrics(*optics.trace(sample_wall, rays_same)[:2]) == optics.metrics(*optics.trace(sample_wall, rays_again)[:2])
+
 for source in ("uniform", "hbot"):
     rays = optics.sample_rays(1_000_000, 0, DEVICE, source=source)
     bare = optics.metrics(rays, torch.ones_like(rays[0]))

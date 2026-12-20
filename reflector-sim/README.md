@@ -45,6 +45,7 @@ The aperture is a diameter; the wall radius bound is half of it. `MIN_RADIUS = 7
 - Each LED is an `R1.8 mm` silicone dome centered `0.35 mm` above the board (top at `2.15 mm`). Emission follows the datasheet p12 pattern (`datasheet/radiation_pattern.json`). Rays start on the dome as a uniform-luminance disc.
 - Foil reflects `85%`. Light sent back toward the board is lost. Rays are dropped after 4 bounces.
 - The optimizer sees a fixed ray set and a smoothed score. `summary.json` reports training scores; `validation.json` reports fresh rays (Sobol seeds 101 and 102).
+- All ray sets come from fixed Sobol seeds (optimizer 1, validation 101/102, figures 2/3, comparisons 2 and 101), so rerunning a command with the same `--rays` reproduces the same rays, scores and figures. Saved summaries omit wall-clock timing for the same reason.
 
 ## Scores
 

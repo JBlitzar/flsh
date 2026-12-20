@@ -25,6 +25,11 @@ import objective
 EVALUATIONS_PER_SCORE = 1  # number of full ray sets to evaluate per objective call during optimization
 
 
+def summary_json(metadata):
+    """summary without wall-clock timing, so rerunning the same command writes the same file"""
+    return {key: value for key, value in metadata.items() if key != "opt_seconds"}
+
+
 def make_wall_from_params(params, degree, device, freeform=True):
     """parameters = [depth, coefficients] for revolution, or [depth, row, middle, diagonal] for freeform"""
     return walls.wall_from_parameters(params, degree, device, freeform)
@@ -228,7 +233,7 @@ def main():
                 out_dir.mkdir(parents=True, exist_ok=True)
                 deg_dir = out_dir / f"degree_{degree}"
                 deg_dir.mkdir(exist_ok=True)
-                (deg_dir / "summary.json").write_text(json.dumps(metadata, indent=1))
+                (deg_dir / "summary.json").write_text(json.dumps(summary_json(metadata), indent=1))
 
                 print(json.dumps({k: metadata[k] for k in ('mode', 'degree', 'depth_mm', 'evaluations', 'iterations', 'opt_seconds', 'joint_score')}, indent=1))
             except Exception as e:
@@ -241,7 +246,7 @@ def main():
     # Write summary (metadata only)
     out_dir = Path(__file__).parent / "output" / args.goal
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "summary.json").write_text(json.dumps(metadata, indent=1))
+    (out_dir / "summary.json").write_text(json.dumps(summary_json(metadata), indent=1))
 
     # Validation on fresh rays
     validation = run_with_validation(args.goal, args.degree, full_params, args.rays, device, args.freeform)
