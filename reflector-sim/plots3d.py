@@ -144,7 +144,7 @@ def plot_rays(wall, depth, goal, path, device, count=150):
                       np.full_like(angles, stop), "g", lw=3)
         equal_box(axis, VIEW_LIMIT, stop)
         axis.view_init(elev=elev, azim=azim)
-    figure.suptitle(f"{goal}: {escaped.mean():.0%} of {len(escaped)} traced rays escape "
+    figure.suptitle(f"{goal}: {escaped.mean():.0%} of {len(escaped)} traced rays exit with flux "
                     f"(orange = escaped, gray = absorbed)")
     figure.tight_layout()
     figure.savefig(path, dpi=130)
@@ -256,7 +256,7 @@ def main():
     folder = goal_folder / f"degree_{args.degree}" if args.degree is not None else goal_folder
     summary = json.loads((folder / "summary.json").read_text())
     if "middle_coefficients" not in summary:
-        raise SystemExit(f"{folder / 'summary.json'} has no 3D coefficients (written by optimize2d.py?). "
+        raise SystemExit(f"{folder / 'summary.json'} has no 3D coefficients. "
                          "Re-run optimize.py for this goal, or pass --degree to use a sweep result.")
 
     wall = wall_from_summary(summary, device)

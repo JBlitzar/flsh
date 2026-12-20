@@ -1,13 +1,16 @@
 """3D Monte Carlo raytracer and polynomial optimizer for the flsh LED board.
 
 Usage:
-    uv run --script optimize.py throw --budget 120 --max-depth 40 --rays 200000
-    uv run --script optimize.py spot --budget 120 --max-depth 40 --rays 200000
-    uv run --script optimize.py --sweep --budget 120 --max-depth 40
+    uv run --script optimize.py throw --max-aperture 60 --rays 200000
+    uv run --script optimize.py spot --max-aperture 60 --rays 200000
+    uv run --script optimize.py --sweep --max-aperture 60
+
+Depth is an optimizer variable: it is bounded by the deepest exact conic that fits the aperture.
 """
 
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 
@@ -38,8 +41,7 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=
     """Return (-aggregate_score, -gradient) for L-BFGS-B.
 
     The aggregate_score is the average of evals_per_score internal soft scores.
-    Gradients are averaged across evaluations. The objective module already handles
-    hybrid autograd/finite-difference gradients for rim parameters.
+    Gradients come from autograd and are averaged across evaluations.
     """
     p_tensor = torch.tensor(params, dtype=torch.float32, device=device, requires_grad=True)
 
@@ -47,11 +49,9 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=
     total_gram = 0.0
 
     for _ in range(evals_per_score):
-        wall = make_wall_from_params(p_tensor, degree, device)
-        state, weight, _ = optics.trace(wall, rays)
         score = objective.soft_score(p_tensor, degree, rays, goal, device)
         score.backward()
-        total_log_score += float(score)
+        total_log_score += float(score.detach())
         total_gram += p_tensor.grad
         p_tensor.grad.zero_()
 
@@ -63,42 +63,48 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, evals_per_score=
     return -avg_score, -avg_grad
 
 
-def run(goal, degree_int, budget, max_depth, ray_count, device, seed_ray_count=200_000,
+def choose_seed(profiles, degree, max_radius, depth_cap, rays, goal, device):
+    """fit every candidate conic and keep the one that scores best on the optimizer rays"""
+    best = None
+    for name, depth, z, r in profiles:
+        coefficients = walls.fit_bernstein(z, r, depth, degree, max_radius)
+        seed = np.concatenate([[depth], coefficients, coefficients.copy(), coefficients.copy()])
+        seed[0] = np.clip(seed[0], 5.0, depth_cap)
+        seed[1:] = np.clip(seed[1:], walls.MIN_RADIUS, max_radius)
+        with torch.no_grad():
+            score = float(objective.soft_score(torch.tensor(seed, dtype=torch.float32, device=device),
+                                               degree, rays, goal, device))
+        if best is None or score > best[0]:
+            best = (score, name, seed)
+    return best
+
+
+def run(goal, degree_int, budget, max_aperture, ray_count, device, seed_ray_count=200_000,
         evals_per_score=EVALUATIONS_PER_SCORE):
-    """Run a single optimization for the given goal."""
+    """Run a single optimization for the given goal and maximum opening diameter."""
+
+    max_radius = max_aperture / 2.0
+    depth_cap = walls.depth_limit(max_radius)
 
     # Sample rays once for this optimization run
     rays = optics.sample_rays(seed_ray_count, 1, device, source="uniform")
 
-    # Seed from the best exact conic
-    profiles = walls.starting_profiles(goal, max_depth)
+    profiles = walls.starting_profiles(goal, max_radius)
     if not profiles:
-        raise ValueError(f"No valid starting profiles for goal={goal}")
+        raise ValueError(f"No valid starting profiles for goal={goal}, aperture={max_aperture} mm")
 
-    best_profile = profiles[0]
-    depth, z, r = best_profile[1], best_profile[2], best_profile[3]
+    seed_score, seed_name, seed = choose_seed(profiles, degree_int, max_radius, depth_cap, rays, goal, device)
 
-    # Fit Bernstein coefficients from the best conic
-    coefficients = walls.fit_bernstein(z, r, depth, degree_int)
-
-    # Initialize parameters: [depth, all profiles]
-    n = degree_int + 1
-    seed = np.concatenate([[depth], coefficients, coefficients.copy(), coefficients.copy()])
-
-    # Clamp sensible bounds (filtering between row-based zero-height and max_radius)
-    seed[0] = np.clip(seed[0], 5.0, float(max_depth))
-    seed[1:] = np.clip(seed[1:], 12.5, 29.9)
-
-    # Optimize budget: total sec, not per evaluation
+    # Iteration budget, not wall-clock time: converged runs stop well before this cap
     start_time = time.time()
     max_iterations = int(budget * (ray_count / seed_ray_count) * 4)  # rough estimate
 
     # Bounds: depth, then all coefficients
     n = degree_int + 1
     bounds = [
-        [5.0, float(max_depth)],  # depth
+        [5.0, depth_cap],  # depth
     ]
-    bounds.extend([[12.5, 29.9]] * (3 * n))  # coefficients
+    bounds.extend([[walls.MIN_RADIUS, max_radius]] * (3 * n))  # coefficients
 
     # Define evaluation function explicitly with parameters captured by value
     def evaluate_for_minimize(params):
@@ -123,7 +129,7 @@ def run(goal, degree_int, budget, max_depth, ray_count, device, seed_ray_count=2
     p_final = result.x
 
     # Debug: check if optimized params are reasonable
-    if not np.all((p_final[1:] >= 12.5) & (p_final[1:] <= 29.9)):
+    if not np.all((p_final[1:] >= walls.MIN_RADIUS) & (p_final[1:] <= max_radius)):
         print(f"WARNING: Coefficients outside bounds: min={p_final[1:].min():.2f}, max={p_final[1:].max():.2f}")
         print(f" Using original seeds instead")
         p_final = seed.copy()
@@ -132,9 +138,20 @@ def run(goal, degree_int, budget, max_depth, ray_count, device, seed_ray_count=2
     # Build final output array (- this is what walls.py expects)
     full_params = np.concatenate([[p_final[0]], p_final[1:1+n], p_final[1+n:1+2*n], p_final[1+2*n:1+3*n]])
 
+    with torch.no_grad():
+        final_wall = make_wall_from_params(torch.tensor(p_final, dtype=torch.float32, device=device), degree_int, device)
+        z_grid = torch.linspace(0, float(p_final[0]), 201, device=device)
+        phi_grid = torch.linspace(0, math.pi / 4, 181, device=device)
+        zz, pp = torch.meshgrid(z_grid, phi_grid, indexing="ij")
+        aperture = 2 * float(final_wall.radius_at(zz, pp).max())
+
     output = {
         'goal': goal,
         'degree': degree_int,
+        'max_aperture_mm': float(max_aperture),
+        'aperture_mm': aperture,
+        'seed_profile': seed_name,
+        'seed_score': float(seed_score),
         'depth_mm': float(p_final[0]),
         'row_coefficients': p_final[1:1+n].tolist(),
         'middle_coefficients': p_final[1+n:1+2*n].tolist(),
@@ -148,7 +165,7 @@ def run(goal, degree_int, budget, max_depth, ray_count, device, seed_ray_count=2
     return full_params, output
 
 
-def run_with_validation(goal, degree_int, params, max_depth, ray_count, device):
+def run_with_validation(goal, degree_int, params, ray_count, device):
     """Run a fresh evaluation on the final wall and return optical metrics."""
     params_t = torch.tensor(params, dtype=torch.float32, device=device)
     wall = make_wall_from_params(params_t, degree_int, device)
@@ -171,16 +188,27 @@ def run_with_validation(goal, degree_int, params, max_depth, ray_count, device):
     return merged
 
 
+def write_plots(goal, degree, params, folder, device, ray_count):
+    """3D wall, ray and far-field figures next to summary.json"""
+    import plots3d
+    wall = make_wall_from_params(torch.tensor(params, dtype=torch.float32, device=device), degree, device)
+    plots3d.make_plots(wall, float(params[0]), goal, folder, device, ray_count)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("goal", choices=["throw", "spot"])
     parser.add_argument("--degree", type=int, default=6, help="polynomial degree")
-    parser.add_argument("--budget", type=float, default=120, help="optimizer seconds per run")
-    parser.add_argument("--max-depth", type=float, default=40, help="maximum depth in mm")
+    parser.add_argument("--budget", type=float, default=30,
+                        help="iteration budget (L-BFGS-B max iterations = budget * rays / seed rays * 4)")
+    parser.add_argument("--max-aperture", type=float, default=60.0,
+                        help="maximum reflector opening diameter in mm")
     parser.add_argument("--rays", type=int, default=200000, help="rays per evaluation")
     parser.add_argument("--device", default="auto", help="mps|cuda|cpu")
     parser.add_argument("--sweep", action="store_true", help="optimize degrees 2-10, budget each")
     args = parser.parse_args()
+    if args.max_aperture <= 2 * walls.MIN_RADIUS:
+        parser.error(f"--max-aperture must exceed the board footprint ({2 * walls.MIN_RADIUS:g} mm)")
 
     device = optics.pick_device(args.device)
 
@@ -188,7 +216,7 @@ def main():
         for degree in range(2, 11):
             print(f"\n=== Sweeping degree {degree} (goal: {args.goal}) ===")
             try:
-                opt_result = run(args.goal, degree, args.budget, args.max_depth, args.rays, device)
+                opt_result = run(args.goal, degree, args.budget, args.max_aperture, args.rays, device)
 
                 # If run returns tuple (params, metadata), unpack it
                 full_params, metadata = opt_result if isinstance(opt_result, tuple) else (None, opt_result)
@@ -206,7 +234,7 @@ def main():
 
         return
 
-    full_params, metadata = run(args.goal, args.degree, args.budget, args.max_depth, args.rays, device)
+    full_params, metadata = run(args.goal, args.degree, args.budget, args.max_aperture, args.rays, device)
 
     # Write summary (metadata only)
     out_dir = Path(__file__).parent / "output" / args.goal
@@ -214,17 +242,20 @@ def main():
     (out_dir / "summary.json").write_text(json.dumps(metadata, indent=1))
 
     # Validation on fresh rays
-    validation = run_with_validation(args.goal, args.degree, full_params,
-                                    args.max_depth, args.rays, device)
+    validation = run_with_validation(args.goal, args.degree, full_params, args.rays, device)
     validation_path = out_dir / "validation.json"
     validation_path.write_text(json.dumps(validation, indent=1))
 
     summary = {k: metadata[k] for k in (
-        'goal', 'degree', 'depth_mm', 'evaluations', 'iterations', 'opt_seconds', 'joint_score'
+        'goal', 'degree', 'max_aperture_mm', 'aperture_mm', 'depth_mm', 'seed_profile', 'evaluations',
+        'iterations', 'opt_seconds', 'joint_score'
     )}
     summary['validation_score'] = validation['validation_score']
     summary['validation_flux_out'] = validation['validation_flux_out']
     print(json.dumps(summary, indent=1))
+
+    write_plots(args.goal, args.degree, full_params, out_dir, device, args.rays)
+    print(f"wrote 3D figures to {out_dir}")
 
 if __name__ == "__main__":
     main()

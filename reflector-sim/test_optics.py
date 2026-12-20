@@ -24,12 +24,12 @@ def reflected(wall, height):
     return state, weight, (state[2] - rays[2]).abs() > 1e-6
 
 
-state, weight, moved = reflected(walls.paraboloid(8.0, 1.0, 40.0), 1.0)
+state, weight, moved = reflected(walls.paraboloid(8.0, 1.0, 30.0), 1.0)
 angle = torch.rad2deg(torch.acos(state[5].clamp(max=1)))[moved]
 assert moved.sum() > 5000 and angle.max() < 0.1, angle.max()
 assert torch.allclose(weight[moved], torch.tensor(optics.FOIL_REFLECTANCE, device=DEVICE))
 
-state, _, moved = reflected(walls.ellipsoid(75.0, 15.0, 1.0, 40.0), 1.0)
+state, _, moved = reflected(walls.ellipsoid(75.0, 15.0, 1.0, 30.0), 1.0)
 miss = optics.landing_radius(state)[moved]
 assert moved.sum() > 5000 and miss.max() < 0.1, miss.max()
 

@@ -13,8 +13,8 @@ device = optics.pick_device()
 rays = optics.sample_rays(RAYS, 1, device)
 rng = np.random.default_rng(0)
 for goal in ("throw", "spot"):
-    name, depth, z, r = starting_profiles(goal, 40.0)[2]
-    profile = np.clip(fit_bernstein(z, r, depth, DEGREE), 12.8, 29.7)
+    name, depth, z, r = starting_profiles(goal, 30.0)[2]
+    profile = np.clip(fit_bernstein(z, r, depth, DEGREE, 30.0), 12.8, 29.7)
     p = np.concatenate([[min(depth, 39.0)], profile, profile + rng.uniform(-0.3, 0.3, DEGREE + 1), profile])
     evaluate, score_of = value_and_gradient(goal, DEGREE, rays, device)
     start = time.perf_counter()

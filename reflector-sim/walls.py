@@ -7,7 +7,13 @@ import torch
 from optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
 
 MIN_RADIUS = 12.5  # 1206 caps reach 11.4 mm from center
-MAX_RADIUS = 50.0
+
+
+def depth_limit(max_radius):
+    """deepest useful wall for an aperture: the f_min parabola, or the spot ellipse apex"""
+    f_min = (DOME_CENTER_HEIGHT + math.hypot(DOME_CENTER_HEIGHT, MIN_RADIUS)) / 2
+    parabola = max_radius**2 / (4 * f_min) - f_min + DOME_CENTER_HEIGHT
+    return max(parabola, (DOME_CENTER_HEIGHT + SPOT_DISTANCE) / 2)
 
 
 def bernstein(coefficients, u):
@@ -69,52 +75,53 @@ class RevolvedWall:
         return self._radius(z)
 
 
-def paraboloid(focal_length, focus_height, max_depth):
+def paraboloid(focal_length, focus_height, max_radius):
+    """paraboloid cut where its radius reaches max_radius; depth follows from the aperture"""
     f, h = focal_length, focus_height
-    depth = min(MAX_RADIUS**2 / (4 * f) - f + h, max_depth)
+    depth = max_radius**2 / (4 * f) - f + h
     radius = lambda z: torch.sqrt(4 * f * (z + f - h))
     return RevolvedWall(depth, radius, lambda z: 2 * f / radius(z))
 
 
-def ellipsoid(target, base_radius, focus_height, max_depth):
+def ellipsoid(target, base_radius, focus_height, max_radius):
     center = (focus_height + target) / 2
     major = (math.hypot(base_radius, focus_height) + math.hypot(base_radius, target)) / 2
     minor = math.sqrt(major**2 - ((target - focus_height) / 2) ** 2)
-    top = center if minor <= MAX_RADIUS else center - major * math.sqrt(1 - (MAX_RADIUS / minor) ** 2)
+    top = center if minor <= max_radius else center - major * math.sqrt(1 - (max_radius / minor) ** 2)
     radius = lambda z: minor * torch.sqrt((1 - ((center - z) / major) ** 2).clamp(min=1e-9))
-    return RevolvedWall(min(top, max_depth), radius, lambda z: minor**2 * (center - z) / (major**2 * radius(z)))
+    return RevolvedWall(top, radius, lambda z: minor**2 * (center - z) / (major**2 * radius(z)))
 
 
-def cec_profile(source_edge, target_edge, base_radius, max_depth, source_height=DOME_CENTER_HEIGHT):
+def cec_profile(source_edge, target_edge, base_radius, max_radius, source_height=DOME_CENTER_HEIGHT):
     """meridional edge-ray wall: an ellipse with foci at a source edge and a target edge, through (base_radius, 0).
     Returns (depth, z, r) sampled on the outer branch, or None if it never reaches a usable depth."""
     f1, f2 = np.array([source_edge, source_height]), np.array([target_edge, SPOT_DISTANCE])
     total = np.hypot(*(np.array([base_radius, 0.0]) - f1)) + np.hypot(*(np.array([base_radius, 0.0]) - f2))
-    z = np.linspace(0, max_depth, 400)
-    x = np.linspace(0, 2 * MAX_RADIUS, 6001)
+    z = np.linspace(0, (source_height + SPOT_DISTANCE) / 2, 400)  # the ellipse apex is its widest point
+    x = np.linspace(0, max_radius, 6001)
     excess = (np.hypot(x[None] - f1[0], z[:, None] - f1[1]) + np.hypot(x[None] - f2[0], z[:, None] - f2[1])) - total
     inside = excess <= 0
     valid = inside.any(axis=1)
     outer = np.where(valid, len(x) - 1 - np.argmax(inside[:, ::-1], axis=1), 0)
     r = x[outer]
-    usable = valid & (r <= MAX_RADIUS) & (r >= MIN_RADIUS - 1e-6)
+    usable = valid & (r <= max_radius) & (r >= MIN_RADIUS - 1e-6)
     stop = np.argmin(usable) if not usable.all() else len(z)
     if stop < 20:
         return None
     return float(z[stop - 1]), z[:stop], r[:stop]
 
 
-def starting_profiles(goal, max_depth):
-    """(name, depth, z, r) candidates; the optimizer fits each and keeps the best-scoring one"""
+def starting_profiles(goal, max_radius):
+    """(name, depth, z, r) candidates, each cut at max_radius; the optimizer fits each and keeps the best-scoring one"""
     profiles = []
     for focus_height in (DOME_CENTER_HEIGHT, 1.2):
         if goal == "throw":
             f_min = (focus_height + math.sqrt(focus_height**2 + MIN_RADIUS**2)) / 2  # meets the board at MIN_RADIUS
-            walls = [(f"paraboloid f={f:.2f} focus z={focus_height}", paraboloid(f, focus_height, max_depth))
+            walls = [(f"paraboloid f={f:.2f} focus z={focus_height}", paraboloid(f, focus_height, max_radius))
                      for f in np.linspace(f_min + 1e-3, 14.0, 12)]
         else:
-            walls = [(f"ellipsoid base={b:.1f} focus z={focus_height}", ellipsoid(SPOT_DISTANCE, b, focus_height, max_depth))
-                     for b in np.linspace(MIN_RADIUS, 22.0, 10)]
+            walls = [(f"ellipsoid base={b:.1f} focus z={focus_height}", ellipsoid(SPOT_DISTANCE, b, focus_height, max_radius))
+                     for b in np.linspace(MIN_RADIUS, min(22.0, max_radius), 10)]
         for name, wall in walls:
             if wall.depth >= 5:
                 z = np.linspace(0, wall.depth, 400)
@@ -123,17 +130,17 @@ def starting_profiles(goal, max_depth):
         source_half_width = PITCH + DOME_RADIUS
         for source_edge in (-source_half_width, source_half_width):
             for target_edge in (-SPOT_RADIUS, SPOT_RADIUS):
-                for base in np.linspace(MIN_RADIUS, 22.0, 10):
-                    result = cec_profile(source_edge, target_edge, base, max_depth)
+                for base in np.linspace(MIN_RADIUS, min(22.0, max_radius), 10):
+                    result = cec_profile(source_edge, target_edge, base, max_radius)
                     if result and result[0] >= 5:
                         profiles.append((f"cec source {source_edge:+.1f} target {target_edge:+.0f} base={base:.1f}", *result))
     return profiles
 
 
-def fit_bernstein(z, r, depth, degree):
+def fit_bernstein(z, r, depth, degree, max_radius):
     u = np.asarray(z) / depth
     basis = np.stack([math.comb(degree, i) * u**i * (1 - u) ** (degree - i) for i in range(degree + 1)], axis=1)
-    return np.clip(np.linalg.lstsq(basis, np.asarray(r), rcond=None)[0], MIN_RADIUS, MAX_RADIUS)
+    return np.clip(np.linalg.lstsq(basis, np.asarray(r), rcond=None)[0], MIN_RADIUS, max_radius)
 
 
 def wall_from_parameters(parameters, degree, device):
