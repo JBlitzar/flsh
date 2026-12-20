@@ -7,7 +7,7 @@ import torch
 from optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
 
 MIN_RADIUS = 12.5  # 1206 caps reach 11.4 mm from center
-MAX_RADIUS = 30.0
+MAX_RADIUS = 50.0
 
 
 def bernstein(coefficients, u):
