@@ -219,7 +219,7 @@ Don't just take it from me! See what people are saying about flsh:
 
 ## Experimental computational optics
 
-[reflector-sim](reflector-sim/) has a small gpu-accelerated 3d monte-carlo raytracer to hillclimb different reflector profiles and generate some nice matplotlib figures. Depending on how big you get the reflector get, this could potentially outperform mirella by several times on throw. Also, according to sim, the best off-the-shelf reflector is probably going to be the Optosource BR07515-C1C, although it's not exactly easy to buy, since the company's mainly focused on oem/b2b stuff. 
+[reflector-sim](reflector-sim/) has a small gpu-accelerated 3d monte-carlo raytracer to newton-hillclimb different reflector profiles and generate some nice matplotlib figures. Depending on how big you get the reflector get, this could potentially outperform mirella by several times on throw. Also, according to sim, the best off-the-shelf reflector is probably going to be the Optosource BR07515-C1C, although it's not exactly easy to buy, since the company's mainly focused on oem/b2b stuff. 
 
 
 ## About cost
