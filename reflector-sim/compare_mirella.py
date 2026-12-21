@@ -127,63 +127,6 @@ def plot_distribution(states, goal, path):
     plt.close(figure)
 
 
-def plot_distribution3d(states, goal, labels, path):
-    """far-field maps plus azimuthally averaged profile for the compared designs"""
-    if goal == "throw":
-        half, bins, edges, target = 30.0, 60, np.linspace(0, 30, 31), 2.0
-        pixel = np.radians(2 * half / bins) ** 2
-        ring = 2 * np.pi * (np.cos(np.radians(edges[:-1])) - np.cos(np.radians(edges[1:])))
-        scale = 1 / optics.bare_on_axis_intensity()
-        unit = "intensity / bare on-axis"
-        titles = ("x angle (deg)", "y angle (deg)", "angle from axis (deg)")
-
-        def coordinates(s):
-            _, _, _, dx, dy, dz = s
-            return (np.degrees(np.arctan2(dx, dz)), np.degrees(np.arctan2(dy, dz)),
-                    np.degrees(np.arccos(np.clip(dz, -1, 1))))
-    else:
-        half, bins, edges, target = 40.0, 80, np.linspace(0, 40, 41), optics.SPOT_RADIUS
-        pixel = (2 * half / bins) ** 2
-        ring = np.pi * (edges[1:] ** 2 - edges[:-1] ** 2)
-        scale = 1.0
-        unit = "flux fraction per mm$^2$"
-        titles = (f"x at {optics.SPOT_DISTANCE:g} mm (mm)", f"y at {optics.SPOT_DISTANCE:g} mm (mm)", "radius (mm)")
-
-        def coordinates(s):
-            ox, oy, oz, dx, dy, dz = s
-            t = (optics.SPOT_DISTANCE - oz) / np.maximum(dz, 1e-6)
-            x, y = ox + dx * t, oy + dy * t
-            return x, y, np.hypot(x, y)
-
-    maps, profiles = {}, {}
-    for label in labels:
-        state, weight = states[label]
-        state = tuple(c.cpu().numpy() for c in state)
-        u, v, radial = coordinates(state)
-        counts, _, _ = np.histogram2d(u, v, bins=bins, range=[[-half, half]] * 2, weights=weight.cpu().numpy())
-        maps[label] = counts / len(weight) / pixel * scale
-        ring_counts, _ = np.histogram(radial, edges, weights=weight.cpu().numpy())
-        profiles[label] = ring_counts / len(weight) / ring * scale
-
-    figure, axes = plt.subplots(1, len(labels) + 1, figsize=(6 * (len(labels) + 1), 5), constrained_layout=True)
-    for axis, label in zip(axes[:len(labels)], labels):
-        vmax = float(np.percentile(maps[label], 99.9))
-        image = axis.imshow(maps[label].T, origin="lower", extent=[-half, half, -half, half],
-                            vmin=0, vmax=vmax, cmap="inferno")
-        axis.add_patch(plt.Circle((0, 0), target, fill=False, ec="white", ls="--", lw=1.2))
-        axis.set(title=f"{label} (color max {vmax:.3g})", xlabel=titles[0], ylabel=titles[1], aspect="equal")
-        figure.colorbar(image, ax=axis, shrink=0.8, label=unit)
-    centers = (edges[:-1] + edges[1:]) / 2
-    for label in labels:
-        axes[-1].plot(centers, profiles[label], color=COLORS[label], lw=2, label=label)
-    axes[-1].axvline(target, color="k", ls="--", lw=0.8)
-    axes[-1].set(title="azimuthally averaged profile", xlabel=titles[2], ylabel=unit)
-    axes[-1].legend()
-    axes[-1].grid(alpha=0.3)
-    figure.savefig(path, dpi=130)
-    plt.close(figure)
-
-
 def run(base_height, ray_count, device):
     folder = OUTPUT / "mirella"
     folder.mkdir(parents=True, exist_ok=True)
@@ -217,8 +160,6 @@ def run(base_height, ray_count, device):
     plot_rays(wall, designs["throw"][0], rays, folder / "rays.png", device)
     plot_distribution(states, "throw", folder / "distribution.png")
     plot_distribution(states, "spot", folder / "distribution_spot.png")
-    plot_distribution3d(states, "throw", ("bare", "MIRELLA", "optimized throw"), folder / "distribution3d.png")
-    plot_distribution3d(states, "spot", ("bare", "MIRELLA", "optimized spot"), folder / "distribution3d_spot.png")
     return summary
 
 

@@ -11,8 +11,10 @@ uv run --script test_optics.py
 uv run --script optimize.py throw --max-aperture 80
 uv run --script optimize.py spot --max-aperture 80
 uv run --script optimize.py throw --max-aperture 80 --freeform
+uv run --script optimize.py throw --aperture-sweep 40,60,80
 uv run --script mesh.py both
 uv run --script compare_mirella.py
+uv run --script compare_reflectors.py
 ```
 
 By default the wall is a surface of revolution. Add `--freeform` to optimize the optional three-profile basis.
@@ -30,6 +32,7 @@ Options:
 - `--rays 200000`: rays per evaluation.
 - `--device auto|mps|cuda|cpu`.
 - `--sweep`: optimize degrees 2-10, `--budget` each.
+- `--aperture-sweep 40,60,80`: separate runs at each opening, written to `output/<goal>/aperture_<mm>/`. `compare_reflectors.py` reads those folders for its custom rows.
 
 The aperture is a diameter; the wall radius bound is half of it. `MIN_RADIUS = 7.5` mm is a 15 mm minimum opening diameter; it clears the outer package corners (~7 mm radius). The 1206 pads are DNP.
 
@@ -52,7 +55,7 @@ The aperture is a diameter; the wall radius bound is half of it. `MIN_RADIUS = 7
 
 ## Scores
 
-- `throw_gain`: mean intensity within $\pm 1.5^\circ$ relative to bare LEDs, used as a stable proxy for the peak candela that sets flashlight throw. Flashlight throw scales with its square root: `ANSI FL1 throw = 2 * sqrt(peak candela)`. `soft_throw_gain` is the Gaussian-window version used for optimization and validation.
+- `throw_gain`: mean intensity within $\pm 1.5^\circ$ relative to bare on-axis intensity, used as a stable proxy for the peak candela that sets flashlight throw. Flashlight throw scales with its square root: `ANSI FL1 throw = 2 * sqrt(peak candela)`. `soft_throw_gain` uses a Gaussian window with $\sigma = 1.5^\circ$ (in $\sin\theta$), normalized by its solid angle. It is the optimization and comparison metric, not a literal peak or a hard cutoff.
 - `spot_fraction`: fraction of emitted light landing within $\pm 10$ mm at 75 mm distance. Bare LEDs give 1.7%.
 
 Current results at 80 mm aperture, degree 6 (revolved wall, held-out rays):
@@ -86,7 +89,7 @@ A one-off square-constrained run (degree 6, 200k rays, with the older 12.5 mm th
 
 ## Commercial reflectors
 
-The 80 mm custom wall is not the only option. These are round, narrow-beam COB reflectors with a 60-110 mm opening and a bottom aperture of at least 15 mm, so they clear the LED packages. Dimensions are from the drawings; beam angles are the manufacturers' FWHM figures.
+The 80 mm custom wall is not the only option. These are round, narrow-beam COB reflectors. The larger alternatives have a 60-110 mm outer diameter and a bottom aperture of at least 15 mm, so they clear the LED packages; MIRELLA-G2-S is included as the smaller modeled reference. Dimensions are from the drawings; beam angles are the manufacturers' FWHM figures.
 
 | maker | part | OD x height (mm) | bottom opening (mm) | FWHM | material | source |
 |---|---|---|---|---|---|---|
@@ -100,9 +103,11 @@ The 80 mm custom wall is not the only option. These are round, narrow-beam COB r
 | Khatod | KCLP1858CRVR | 72 x 53.65 | 18.64 | 12 deg | metallized PC | Khatod |
 | Khatod | KCLP1858MEVR | 72 x 58.15 | 18.64 | 30 deg | metallized PC | Khatod |
 | Khatod | KCLP1859CRVR | 109.8 x 63.6 | 49.37 | 12 deg | metallized PC | Khatod |
+| Khatod | KCLP1859CR | 109.8 x 61.85 | 26.5 primary neck; 51.0 secondary inlet | 12 deg | coated APEC | [Khatod](https://www.khatod.com/en/product/kclp1859cr/) |
 | LEDiL | F13700_BARBARA-S-PF | 70 x 41.7 | for LES <= 19 | 15 deg (12-22 deg) | metallized PC | DigiKey 711-2470-ND, $5.70 at 18, 6 weeks |
 | LEDiL | C16903_ALISE-70-S | 70 x 42 | for LES <= 19 | 15 deg nominal (18 deg measured) | anodized aluminium | RS 201-7685 |
 | LEDiL | C11552_BARBARA-S | 70 x 44.7 | for LES <= 19 | 18 deg (14-19 deg) | metallized PC | Octopart, 7 distributors |
+| LEDiL | F15558_MIRELLA-G2-S | 49.9 x 22.58 | 17.6 | ~15 deg | metallized PC | [LEDiL family sheet](https://www.ledil.com/data/prod/Mirella/Mirella-G2-sfds.pdf), [mechanical drawing](https://www.ledil.com/data/prod/Mirella/15558/F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf) |
 
 Wider 70-82 mm parts exist (BARBARA-G2-WW, LENINA-XW, ANGELINA-XW, ADELIA-70/75), but their 40-87 deg beams are not useful for throw.
 
@@ -110,11 +115,15 @@ The drawings are not committed. Download and hash-check them into the gitignored
 
 ```bash
 uv run --script fetch_datasheets.py
-uv run --script optimize.py throw --max-aperture 80
+uv run --script optimize.py throw --aperture-sweep 40,60,80
 uv run --script compare_reflectors.py --check
 ```
 
-`compare_reflectors.py` re-traces the three checked-in profiles at 400k rays and fails if a result drifts more than 2% from the table below. See `profiles/README.md` for the digitization method and its limits.
+`compare_reflectors.py` re-traces the modeled commercial reflectors at 400k rays, and fails if a result drifts more than 2% from the table below. See `profiles/README.md` for the digitization method and its limits.
+
+It also reads the custom aperture runs and writes `output/comparison/distribution3d.png`. `farfield.py` renders one angular map per design, a two-column azimuthally averaged profile, and a two-column bar chart ranked by soft throw. Bar labels show soft / hard throw. Scores use the traced rays directly, not histogram peaks, which depend on bin size and ray noise. Each map has its own color scale, clipped at its 99.9th percentile for visibility.
+
+![Far-field comparison](output/comparison/distribution3d.png)
 
 `reflector.py` can trace any revolved profile in a CSV:
 
@@ -122,24 +131,69 @@ uv run --script compare_reflectors.py --check
 uv run --script reflector.py profiles/br075.csv --name BR07515 --rays 400000
 ```
 
-Profiles for the three Optosource cones are in `profiles/`. The traces use 85% reflectance, no cover Fresnel loss, and assume the section shown in the drawing is the optical surface. The Khatod and LEDiL parts are faceted or have a compound profile that the published 2D drawing does not fully define, so only the Optosource cones are simulated here.
+Profiles for the three Optosource cones are in `profiles/`. The traces use 85% reflectance, no cover Fresnel loss, and assume the section shown in the drawing is the optical surface. KCLP1859CR uses two separate walls taken from a section, and the LEDiL parts use the wall drawn in their 1:1 front view, as described below.
 
-Held-out results (400k rays, base at PCB level):
+Each commercial script writes its own `output/<part>/distribution3d.png` using the same layout. For CSV profiles, `<part>` is the CSV filename without its extension.
+
+Held-out results (400k rays, seed 101, at the drawing's default placement):
 
 | reflector | soft throw | hard +/-1.5 deg | flux out |
 |---|---|---|---|
-| custom 80 mm revolved wall | 25.97 | 34.39 | 0.834 |
+| custom 40 mm wall | 9.03 | 11.29 | 0.895 |
+| custom 60 mm wall | 17.86 | 23.60 | 0.857 |
+| custom 80 mm wall | 25.97 | 34.39 | 0.834 |
 | Optosource BR07515-C1C | 18.39 | 20.45 | 0.878 |
 | Optosource BR06215-C1C | 6.00 | 6.02 | 0.893 |
 | Optosource HG08515-C1C | 6.70 | 6.88 | 0.919 |
+| LEDiL MIRELLA-G2-S | 5.68 | 5.97 | 0.869 |
+| LEDiL ALISE-70-S | 17.02 | 21.67 | 0.858 |
+| LEDiL BARBARA-S | 6.10 | 6.13 | 0.903 |
+| LEDiL BARBARA-S-PF | 6.65 | 6.83 | 0.906 |
+| Khatod KCLP1859CR, two walls | 19.25 | 20.15 | 0.718 |
 
-Of the simulated commercial parts, the 75 mm BR075 is still the closest, but at the production 80 mm it is clearly behind: 18.39 soft / 20.45 hard / 0.878 flux versus 25.97 / 34.39 / 0.834 for the custom wall. It is 75 mm across and 65 mm deep, versus 80 mm and 98 mm. It does have higher modeled flux before its clear cover is counted; the deeper custom wall loses more light over its longer path. Raising it 1 mm off the PCB for a holder drops it to 17.65 soft / 20.00 hard / 0.850 flux. The 62 mm and 85 mm cones are not competitive.
+Sizing the custom wall is the biggest single lever: 40 mm gives 9.03 soft / 11.29 hard / 0.895 flux, 60 mm gives 17.86 / 23.60 / 0.857 and 80 mm gives 25.97 / 34.39 / 0.834. The 75 mm BR075 matches the 60 mm custom wall on soft throw (18.39) while standing 75 mm across and 65 mm deep, so it buys commercial convenience rather than reach. Raising it 1 mm off the PCB for a holder drops it to 17.65 soft / 20.00 hard / 0.850 flux. The aluminium ALISE-70-S lands just behind BR075 on soft throw (17.02) with more hard throw (21.67) and less flux (0.858). The 109.8 mm KCLP1859CR gives slightly more soft throw than BR075 but similar hard throw and much lower flux. MIRELLA, both 70 mm BARBARA walls and the 62 mm and 85 mm cones are not competitive for throw.
+
+### KCLP1859CR: two walls
+
+This is the 61.85 mm CR assembly, not the 63.6 mm CRVR. `khatod.py` extracts the primary and suspended secondary from section B-B of the CR drawing. It revolves the unobstructed left-side curves, including the primary's shoulder and neck. The secondary starts 16 mm above the mounting base, so rays can pass underneath it to the primary; it is not an entrance aperture.
+
+`assembly.py` chooses the nearest intersection across all finite surfaces at every bounce, including reflections back toward the PCB. The primary and secondary optical faces reflect 85%; the secondary has finite thickness with absorbing back and end edges. Reflecting its backside instead leaves throw unchanged but raises modeled flux to 0.784. Support ribs and the optional cover are omitted, so this is an axisymmetric approximation, not a full CAD trace.
+
+```bash
+uv run --script khatod.py
+uv run --script test_assembly.py
+```
+
+Outputs are in `output/kclp1859cr/`: `summary.json`, three surface CSVs, `distribution3d.png`, and the drawing overlay below. The script checks the PDF hash and extracted curve/line coordinates before tracing. Default curves use 256 segments; doubling that changed soft throw by less than 0.01% and hard throw by 0.15% at 400k rays.
+
+![KCLP1859CR profile check](output/kclp1859cr/profile_check.png)
+
+### LEDiL ALISE-70-S and BARBARA: front-view walls
+
+The ALISE and BARBARA mechanical drawings publish no optical section, but each draws the reflector wall as a single line in a 1:1 front view between dimensioned apertures. `ledil.py` checks the PDF hash, extracts that wall as a revolved profile, and overlays it on the drawing. ALISE's anodized aluminium wall is a 20-segment spline; the two metallized PC BARBARA walls are straight runs with a small base fillet. A constant-thickness shell shares the surface normals of its outer wall, so the drawn line fixes the reflected directions and the unknown wall thickness only shifts where rays land.
+
+Placement comes from the drawings: the ALISE lower edge sits 2.6 mm above the emitter plane (LEDiL dimensions the optical center 2.6 mm below it), the BARBARA-S lower edge is taken at PCB level because no PCB datum is dimensioned, and the BARBARA-S-PF body sits 0.66 mm above its feet plane. Table values use those defaults.
+
+Two approximations bound the results. Treating the drawn line as the wall's outer edge and adding 1 mm of wall thickness gives 16.11 / 5.60 / 6.26 soft throw for ALISE / BARBARA-S / BARBARA-S-PF; adding 2 mm gives 13.96 / 4.93 / 5.87. Lifting the reflector 1 mm off the drawing datum gives 15.94 / 5.83 / 6.51. Modeled FWHM is 11.7 / 23.8 / 25.9 deg against the manufacturers' 15 (18 measured) / 18 / 15 deg, so the beam widths agree in magnitude but not closely: the model emits from nine domes rather than one COB, and a smooth revolved wall cannot reproduce molded facets. Treat the BARBARA numbers as a smooth-wall baseline rather than the measured performance.
+
+```bash
+uv run --script ledil.py
+uv run --script test_ledil.py
+```
+
+Outputs are in `output/alise70/`, `output/barbara_s/` and `output/barbara_pf/`: `summary.json` with the two sweeps, `profile.csv`, `distribution3d.png`, and `profile_check.png`.
+
+![ALISE-70-S profile check](output/alise70/profile_check.png)
+
+![BARBARA-S profile check](output/barbara_s/profile_check.png)
+
+![BARBARA-S-PF profile check](output/barbara_pf/profile_check.png)
 
 ## MIRELLA comparison
 
-`uv run --script compare_mirella.py [--base-height 0] [--rays 400000]` traces the MIRELLA-G2-S profile as a surface of revolution and compares it with bare LEDs, the optimized throw wall and the optimized spot wall. It reads the current `output/<goal>/summary.json`, so run the optimizers first. It sweeps base height and metallization reflectance, and writes `output/mirella/summary.json`, `profile.csv`, `rays.png`, `distribution.png`, `distribution_spot.png`, `distribution3d.png` and `distribution3d_spot.png`.
+`uv run --script compare_mirella.py [--base-height 0] [--rays 400000]` traces the MIRELLA-G2-S profile as a surface of revolution and compares it with bare LEDs, the optimized throw wall and the optimized spot wall. It reads the current `output/<goal>/summary.json`, so run the optimizers first. It sweeps base height and metallization reflectance, and writes `output/mirella/summary.json`, `profile.csv`, `rays.png`, `distribution.png` and `distribution_spot.png`. The all-reflector far-field figure lives in `output/comparison/`, not here.
 
-`uv run --script mirella.py [drawing.pdf]` re-checks the extracted profile against the mechanical drawing and writes `output/mirella/profile_check.png`; without a PDF path it reads `/tmp/mirella/mech2.pdf`.
+`uv run --script mirella.py [drawing.pdf]` re-checks the extracted profile against the mechanical drawing and writes `output/mirella/profile_check.png` plus a MIRELLA-only `distribution3d.png`; without a PDF path it reads `/tmp/mirella/mech2.pdf`.
 
 ## Performance
 

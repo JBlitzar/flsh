@@ -16,6 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+import farfield
 import optics
 from reflector import ProfileWall, reflective_profile, trace
 
@@ -91,3 +92,8 @@ if __name__ == "__main__":
     for height, radius in zip(*profile()):
         print(f"z={height:6.3f} mm  r={radius:6.3f} mm")
     print(f"feet {FEET_HEIGHT:.3f} mm below datum, recess radius {RECESS_RADIUS:.3f} mm")
+    device = optics.pick_device()
+    state, weight, _ = trace(MirellaWall(0, device), optics.sample_rays(400_000, 101, device))
+    farfield.plot({"MIRELLA-G2-S": (state, weight)},
+                  Path(__file__).parent / "output" / "mirella" / "distribution3d.png",
+                  "flsh emitters behind MIRELLA-G2-S, 400k rays")

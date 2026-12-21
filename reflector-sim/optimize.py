@@ -200,6 +200,17 @@ def write_plots(goal, degree, params, folder, device, ray_count, freeform=False)
     plots3d.make_plots(wall, float(params[0]), goal, folder, device, ray_count)
 
 
+def report_run(goal, params, metadata, folder, ray_count, device, freeform, plots=True):
+    """write summary.json, validation.json and optional figures for one finished run"""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "summary.json").write_text(json.dumps(summary_json(metadata), indent=1))
+    validation = run_with_validation(goal, metadata["degree"], params, ray_count, device, freeform)
+    (folder / "validation.json").write_text(json.dumps(validation, indent=1))
+    if plots:
+        write_plots(goal, metadata["degree"], params, folder, device, ray_count, freeform)
+    return validation
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("goal", choices=["throw", "spot"])
@@ -213,11 +224,30 @@ def main():
     parser.add_argument("--rays", type=int, default=200000, help="rays per evaluation")
     parser.add_argument("--device", default="auto", help="mps|cuda|cpu")
     parser.add_argument("--sweep", action="store_true", help="optimize degrees 2-10, budget each")
+    parser.add_argument("--aperture-sweep", metavar="MM",
+                        help="comma separated max apertures, e.g. 20,40,60,80; "
+                             "writes output/<goal>/aperture_<mm>/")
     args = parser.parse_args()
     if args.max_aperture <= 2 * walls.MIN_RADIUS:
         parser.error(f"--max-aperture must exceed the board footprint ({2 * walls.MIN_RADIUS:g} mm)")
 
     device = optics.pick_device(args.device)
+
+    if args.aperture_sweep:
+        apertures = [float(value) for value in args.aperture_sweep.split(",")]
+        for aperture in apertures:
+            if aperture <= 2 * walls.MIN_RADIUS:
+                parser.error(f"{aperture:g} mm does not clear the board footprint")
+            print(f"\n=== Sweeping max aperture {aperture:g} mm (goal: {args.goal}) ===")
+            full_params, metadata = run(args.goal, args.degree, args.budget, aperture, args.rays,
+                                        device, args.freeform)
+            folder = Path(__file__).parent / "output" / args.goal / f"aperture_{aperture:g}"
+            report_run(args.goal, full_params, metadata, folder, args.rays, device, args.freeform,
+                       plots=False)
+            print(json.dumps({key: metadata[key] for key in
+                              ('max_aperture_mm', 'aperture_mm', 'depth_mm', 'evaluations', 'iterations')},
+                             indent=1))
+        return
 
     if args.sweep:
         for degree in range(2, 11):
@@ -243,15 +273,8 @@ def main():
 
     full_params, metadata = run(args.goal, args.degree, args.budget, args.max_aperture, args.rays, device, args.freeform)
 
-    # Write summary (metadata only)
     out_dir = Path(__file__).parent / "output" / args.goal
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "summary.json").write_text(json.dumps(summary_json(metadata), indent=1))
-
-    # Validation on fresh rays
-    validation = run_with_validation(args.goal, args.degree, full_params, args.rays, device, args.freeform)
-    validation_path = out_dir / "validation.json"
-    validation_path.write_text(json.dumps(validation, indent=1))
+    validation = report_run(args.goal, full_params, metadata, out_dir, args.rays, device, args.freeform)
 
     summary = {k: metadata[k] for k in (
         'goal', 'mode', 'degree', 'max_aperture_mm', 'aperture_mm', 'depth_mm', 'seed_profile', 'evaluations',
@@ -261,7 +284,6 @@ def main():
     summary['validation_flux_out'] = validation['validation_flux_out']
     print(json.dumps(summary, indent=1))
 
-    write_plots(args.goal, args.degree, full_params, out_dir, device, args.rays, args.freeform)
     print(f"wrote 3D figures to {out_dir}")
 
 if __name__ == "__main__":

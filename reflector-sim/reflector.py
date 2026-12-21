@@ -7,6 +7,7 @@ that reach the lip plane outside that radius are blocked.
 import argparse
 import csv
 import json
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -112,6 +113,11 @@ def main():
     metrics = optics.metrics(state, weight)
     result = {"name": wall.name, "lip_height_mm": wall.lip_height, "depth_mm": wall.depth, **metrics}
     print(json.dumps(result, indent=1))
+    import farfield
+
+    folder = Path(__file__).parent / "output" / Path(args.profile).stem
+    folder.mkdir(parents=True, exist_ok=True)
+    farfield.plot({wall.name: (state, weight)}, folder / "distribution3d.png", wall.name)
 
 
 if __name__ == "__main__":

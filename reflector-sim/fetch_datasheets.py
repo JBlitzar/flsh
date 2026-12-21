@@ -36,6 +36,10 @@ SHEETS = {
         "https://www.khatod.com/downloads/documents/kclp1859crvr_technical_datail.pdf",
         "0b1132e822167a02f1e5dec4352e076d4c8a89b8e8cf502253fbcc1320a9b901",
     ),
+    "kclp1859cr.pdf": (
+        "https://www.khatod.com/downloads/documents/kclp1859cr_technical_datail.pdf",
+        "7a4f5d0cc16a356898f6749c5a7caf3a2561aaacac87f4a57908fd29f0e41c7d",
+    ),
     "barbara.pdf": (
         "https://www.ledil.com/data/prod/Barbara/13700/13700-ds.pdf",
         "5cf068e3d6ad855426ca165e3435d7e8bc6e3916c3283d561e438f0e8662de72",

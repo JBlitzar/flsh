@@ -1,0 +1,32 @@
+{
+ "name": "Khatod KCLP1859CR",
+ "rays": 400000,
+ "seed": 101,
+ "device": "mps",
+ "base_height_mm": 0,
+ "reflectance": 0.85,
+ "subdivisions": 256,
+ "drawing": "https://www.khatod.com/downloads/documents/kclp1859cr_technical_datail.pdf",
+ "drawing_sha256": "7a4f5d0cc16a356898f6749c5a7caf3a2561aaacac87f4a57908fd29f0e41c7d",
+ "assumptions": [
+  "revolved left section; support ribs omitted",
+  "primary includes neck and shoulder at 85% reflectance",
+  "secondary backside and end edges absorb; no optional cover"
+ ],
+ "reflective_secondary_back": {
+  "throw_gain": 20.145678939663103,
+  "soft_throw_gain": 19.24774742126465,
+  "flux_within_5deg": 0.11471349609375,
+  "flux_within_10deg": 0.324770625,
+  "spot_fraction": 0.0727476513671875,
+  "soft_spot_fraction": 0.0733397975564003,
+  "flux_out": 0.784358671875
+ },
+ "throw_gain": 20.145678939663103,
+ "soft_throw_gain": 19.24774742126465,
+ "flux_within_5deg": 0.11471349609375,
+ "flux_within_10deg": 0.324770625,
+ "spot_fraction": 0.0727476513671875,
+ "soft_spot_fraction": 0.0733397975564003,
+ "flux_out": 0.71791875
+}

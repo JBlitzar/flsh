@@ -1,0 +1,82 @@
+{
+ "part": "LEDiL C11552_BARBARA-S",
+ "rays": 400000,
+ "seed": 101,
+ "device": "mps",
+ "reflectance": 0.85,
+ "drawing": "https://www.ledil.com/data/prod/Barbara/11552/C11552_BARBARA-S_Mechanical%20Drawing%2020190131_asu.pdf",
+ "drawing_sha256": "879f74b81024af76fd5ac539a30480233aeb6285bfe971c0ee1caa968231b15e",
+ "aperture_mm": 19.22,
+ "base_height_mm": 0.0,
+ "base_positioning": "No PCB datum is dimensioned; the lower edge is taken at PCB level.",
+ "profile_kind": "revolved 1:1 front-view wall; the drawing has no optical section",
+ "assumptions": [
+  "drawn lip radius 10.27 mm is the wall's outer edge; a constant-thickness shell keeps the drawn surface normals",
+  "smooth revolved surface: molded facets and the Zhaga socket are not modeled",
+  "no clear cover; metallization 85% like the other reflectors"
+ ],
+ "nominal": {
+  "throw_gain": 6.130708309406089,
+  "soft_throw_gain": 6.095492839813232,
+  "flux_within_5deg": 0.0419853759765625,
+  "flux_within_10deg": 0.14778412109375,
+  "spot_fraction": 0.055855498046875,
+  "soft_spot_fraction": 0.0562736950814724,
+  "flux_out": 0.902765234375,
+  "fwhm_deg": 23.793810408285804
+ },
+ "wall_offset_sweep": {
+  "0.0 mm": {
+   "throw_gain": 6.130708309406089,
+   "soft_throw_gain": 6.095492839813232,
+   "flux_within_5deg": 0.0419853759765625,
+   "flux_within_10deg": 0.14778412109375,
+   "spot_fraction": 0.055855498046875,
+   "soft_spot_fraction": 0.0562736950814724,
+   "flux_out": 0.902765234375,
+   "fwhm_deg": 23.793810408285804
+  },
+  "0.5 mm": {
+   "throw_gain": 5.921826865337072,
+   "soft_throw_gain": 5.883398056030273,
+   "flux_within_5deg": 0.040638125,
+   "flux_within_10deg": 0.142210244140625,
+   "spot_fraction": 0.055203125,
+   "soft_spot_fraction": 0.055674560368061066,
+   "flux_out": 0.9011496875,
+   "fwhm_deg": 23.852810490673846
+  },
+  "1.0 mm": {
+   "throw_gain": 5.646633284867637,
+   "soft_throw_gain": 5.604465484619141,
+   "flux_within_5deg": 0.0392016259765625,
+   "flux_within_10deg": 0.136925380859375,
+   "spot_fraction": 0.0547760009765625,
+   "soft_spot_fraction": 0.05509592592716217,
+   "flux_out": 0.899066953125,
+   "fwhm_deg": 24.27011836276445
+  },
+  "2.0 mm": {
+   "throw_gain": 4.950360852321685,
+   "soft_throw_gain": 4.924856662750244,
+   "flux_within_5deg": 0.034430126953125,
+   "flux_within_10deg": 0.122748134765625,
+   "spot_fraction": 0.051174873046875,
+   "soft_spot_fraction": 0.05147093906998634,
+   "flux_out": 0.82970546875,
+   "fwhm_deg": 24.187834028220447
+  }
+ },
+ "base_height_sweep": {
+  "1.00 mm": {
+   "throw_gain": 5.842252777814516,
+   "soft_throw_gain": 5.832524299621582,
+   "flux_within_5deg": 0.0406253759765625,
+   "flux_within_10deg": 0.1424992578125,
+   "spot_fraction": 0.0549757470703125,
+   "soft_spot_fraction": 0.05544881895184517,
+   "flux_out": 0.887665625,
+   "fwhm_deg": 23.532422857087216
+  }
+ }
+}
