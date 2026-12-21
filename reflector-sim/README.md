@@ -11,12 +11,15 @@ uv run --script test_optics.py
 uv run --script optimize.py throw --max-aperture 80
 uv run --script optimize.py spot --max-aperture 80
 uv run --script optimize.py throw --max-aperture 80 --freeform
+uv run --script mesh.py both
 uv run --script compare_mirella.py
 ```
 
 By default the wall is a surface of revolution. Add `--freeform` to optimize the optional three-profile basis.
 
 Each run writes `output/<goal>/summary.json`, `validation.json`, `wall3d.png`, `rays3d.png` and `distribution3d.png`. To regenerate figures from a saved summary, run `uv run --script plots3d.py throw` (add `--degree N` to read a sweep result).
+
+`mesh.py` turns a saved summary into a printable STL; see [Meshes](#meshes).
 
 Options:
 
@@ -72,6 +75,14 @@ For reference, the same 3D model gives the LEDiL MIRELLA-G2-S (base ring on the 
 A 60 mm circle has area 2827 mm$^2$. A 60 mm square has 3600 mm$^2$ (+27%), and the square inscribed in the circle has 1800 mm$^2$ (-36%). A square cannot be a parabola at every azimuth with one depth and a planar rim: its diagonal radius is $\sqrt{2}$ times its row radius, so the diagonal slope differs and corner-collected rays leave off-axis.
 
 A one-off square-constrained run (degree 6, 200k rays, with the older 12.5 mm throat bound) seeded the optimized round row profile scaled to a 60 mm square boundary (row radius 30 mm, diagonal 42.4 mm), then optimized depth and all three profiles with those per-azimuth bounds. It converged to 27.53 mm deep, row 30.0 mm and diagonal 40.8 mm, and scored 5.96 soft throw, 6.7-6.9 hard throw and 0.936 flux on held-out rays. The 60 mm round wall scores 17.86 / 23.60 / 0.858 even though the square has 27% more area.
+
+## Meshes
+
+`uv run --script mesh.py both` writes `output/throw/wall.stl` and `output/spot/wall.stl` from the current summaries. Pass `throw` or `spot` for one goal; `--thickness` (default 1.5 mm), `--rows` and `--segments` control the solid.
+
+- The inner face is the simulated reflector surface, sampled from `R(z, phi)`, so the cavity keeps the optimized dimensions. The back is that surface offset outward along its normal by `--thickness`, with annular caps at the lip and rim.
+- Units are mm and z = 0 is the board top. The normal offset puts the back slightly below z = 0 near the lip (about 0.9 mm below at 1.5 mm thickness for throw), so trim it if the part must sit flat on the board. The mesh has no mounting flange; add one in CAD if the part is printed or machined.
+- `uv run --script test_mesh.py` checks that a test shell is watertight, outward-oriented and has the expected offset volume.
 
 ## Commercial reflectors
 
