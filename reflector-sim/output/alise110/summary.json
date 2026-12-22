@@ -1,0 +1,91 @@
+{
+ "part": "LEDiL C16899_ALISE-110-S",
+ "rays": 400000,
+ "seed": 101,
+ "device": "mps",
+ "reflectance": 0.85,
+ "drawing": "https://www.ledil.com/data/prod/Alise/16899/16899-ds.pdf",
+ "drawing_sha256": "1158e4b7e610c676584a447e756b21c1046e2818836188a683514bd96e6a7aab",
+ "aperture_mm": 95.7,
+ "base_height_mm": 2.6,
+ "base_positioning": "the 5:3 section detail puts the optimal LES plane 2.6 mm below the wall bottom (as ALISE-70); the wall spans 95.7 mm at its top edge inside the 110 mm flange",
+ "profile_kind": "revolved wall digitized from the rasterized drawing view (15 deg manufacturer FWHM)",
+ "assumptions": [
+  "cavity boundary = topmost dark pixel per column; scale calibrated on the dimensioned lip diameter and cross-checked against the dimensioned height",
+  "smooth revolved surface; the spun-aluminum finish is modeled as 85% foil"
+ ],
+ "nominal": {
+  "throw_gain": 5.092931112306178,
+  "soft_throw_gain": 4.902273178100586,
+  "flux_within_5deg": 0.0320222509765625,
+  "flux_within_10deg": 0.11464896484375,
+  "spot_fraction": 0.0269630419921875,
+  "soft_spot_fraction": 0.027295419946312904,
+  "flux_out": 0.5609897265625,
+  "fwhm_deg": 30.53812466770311
+ },
+ "wall_offset_sweep": {
+  "0.0 mm": {
+   "throw_gain": 5.092931112306178,
+   "soft_throw_gain": 4.902273178100586,
+   "flux_within_5deg": 0.0320222509765625,
+   "flux_within_10deg": 0.11464896484375,
+   "spot_fraction": 0.0269630419921875,
+   "soft_spot_fraction": 0.027295419946312904,
+   "flux_out": 0.5609897265625,
+   "fwhm_deg": 30.53812466770311
+  },
+  "0.5 mm": {
+   "throw_gain": 4.9389216338182305,
+   "soft_throw_gain": 4.847371578216553,
+   "flux_within_5deg": 0.0315002490234375,
+   "flux_within_10deg": 0.113487578125,
+   "spot_fraction": 0.0270215869140625,
+   "soft_spot_fraction": 0.027300603687763214,
+   "flux_out": 0.556266015625,
+   "fwhm_deg": 29.81710601770689
+  },
+  "1.0 mm": {
+   "throw_gain": 4.837961864450618,
+   "soft_throw_gain": 4.73988676071167,
+   "flux_within_5deg": 0.0308477001953125,
+   "flux_within_10deg": 0.11286638671875,
+   "spot_fraction": 0.02681896728515625,
+   "soft_spot_fraction": 0.027089644223451614,
+   "flux_out": 0.551382734375,
+   "fwhm_deg": 29.33650409084954
+  },
+  "2.0 mm": {
+   "throw_gain": 4.7925387771571994,
+   "soft_throw_gain": 4.627066135406494,
+   "flux_within_5deg": 0.02960443115234375,
+   "flux_within_10deg": 0.108103046875,
+   "spot_fraction": 0.02668052490234375,
+   "soft_spot_fraction": 0.026952290907502174,
+   "flux_out": 0.53814203125,
+   "fwhm_deg": 28.354192897042243
+  }
+ },
+ "base_height_sweep": {
+  "1.60 mm": {
+   "throw_gain": 5.304133350205774,
+   "soft_throw_gain": 4.914770603179932,
+   "flux_within_5deg": 0.0314090869140625,
+   "flux_within_10deg": 0.11410875,
+   "spot_fraction": 0.02992295654296875,
+   "soft_spot_fraction": 0.030180517584085464,
+   "flux_out": 0.5774165234375,
+   "fwhm_deg": 30.817377033437825
+  },
+  "3.60 mm": {
+   "throw_gain": 5.001420697384163,
+   "soft_throw_gain": 4.835853576660156,
+   "flux_within_5deg": 0.03139123046875,
+   "flux_within_10deg": 0.114186044921875,
+   "spot_fraction": 0.02391441162109375,
+   "soft_spot_fraction": 0.02420208975672722,
+   "flux_out": 0.5391005078125,
+   "fwhm_deg": 30.11735171027145
+  }
+ }
+}

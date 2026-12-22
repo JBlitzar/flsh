@@ -11,21 +11,30 @@ import torch
 from . import ROOT
 from .core import farfield
 from .parts import khatod
+from .parts import khatod1858
 from .parts import ledil
+from .parts import ledil_image
 from .parts import mirella
 from .core import optics
 from .core import walls
 from .parts.reflector import ProfileWall, load_profile, trace
 
-PART_KEYS = ("br075", "br062", "hg085", "mirella", "alise70", "barbara_s", "barbara_pf", "kclp1859cr")
+PART_KEYS = ("br075", "br062", "hg085", "mirella", "alise70", "adelia70", "adelia110",
+             "alise110", "lena", "barbara_s", "barbara_pf", "kclp1858cr", "kclp1859cr")
 NAMES = {"br075": "Optosource BR07515-C1C", "br062": "Optosource BR06215-C1C",
          "hg085": "Optosource HG08515-C1C", "mirella": "LEDiL MIRELLA-G2-S",
-         "alise70": "LEDiL ALISE-70-S", "barbara_s": "LEDiL BARBARA-S",
-         "barbara_pf": "LEDiL BARBARA-S-PF", "kclp1859cr": "Khatod KCLP1859CR"}
+         "alise70": "LEDiL ALISE-70-S", "adelia70": "LEDiL ADELIA-70-S",
+         "adelia110": "LEDiL ADELIA-110-S", "alise110": "LEDiL ALISE-110-S",
+         "lena": "LEDiL LENA-S",
+         "barbara_s": "LEDiL BARBARA-S", "barbara_pf": "LEDiL BARBARA-S-PF",
+         "kclp1858cr": "Khatod KCLP1858CR", "kclp1859cr": "Khatod KCLP1859CR"}
 SHORT = {"Optosource BR07515-C1C": "BR07515", "Optosource BR06215-C1C": "BR06215",
          "Optosource HG08515-C1C": "HG08515", "LEDiL MIRELLA-G2-S": "MIRELLA-G2-S",
-         "LEDiL ALISE-70-S": "ALISE-70-S", "LEDiL BARBARA-S": "BARBARA-S",
-         "LEDiL BARBARA-S-PF": "BARBARA-S-PF", "Khatod KCLP1859CR": "KCLP1859CR"}
+         "LEDiL ALISE-70-S": "ALISE-70-S", "LEDiL ADELIA-70-S": "ADELIA-70-S",
+         "LEDiL ADELIA-110-S": "ADELIA-110-S", "LEDiL ALISE-110-S": "ALISE-110-S",
+         "LEDiL LENA-S": "LENA-S",
+         "LEDiL BARBARA-S": "BARBARA-S", "LEDiL BARBARA-S-PF": "BARBARA-S-PF",
+         "Khatod KCLP1858CR": "KCLP1858CR", "Khatod KCLP1859CR": "KCLP1859CR"}
 
 
 def custom_wall(summary, device):
@@ -73,6 +82,12 @@ def main():
         elif key in ledil.PARTS:
             profile = ledil.wall(key, device=device)
             trace_fn = ledil.trace
+        elif key in ledil_image.PARTS:
+            profile = ledil_image.wall(key, device=device)
+            trace_fn = ledil_image.trace
+        elif key == "kclp1858cr":
+            profile = khatod1858.Khatod1858Wall(args.base_height, device)
+            trace_fn = khatod1858.trace
         elif key == "kclp1859cr":
             profile = khatod.KhatodWall(args.base_height, device)
             trace_fn = khatod.trace

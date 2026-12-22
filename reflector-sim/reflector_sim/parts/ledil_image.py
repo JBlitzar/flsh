@@ -39,6 +39,33 @@ PARTS = {
         "base_note": "no optical datum is dimensioned (twist-lock adapter mount); "
                      "the wall bottom plane is taken at PCB level",
     },
+    "adelia70": {
+        "label": "LEDiL C16423_ADELIA-70-S",
+        "file": "adelia70.pdf",
+        "url": "https://www.ledil.com/data/prod/Adelia/16423/16423-ds.pdf",
+        "sha256": "4130ba3024fb10180e81ff83e8d5da8b3b51191366664ff2685d8a745a054f90",
+        "page": 1, "image_xref": 29,
+        "crop_px": (1850, 2050, 3250, 2960),
+        "lip_row": 2255, "scan_from_row": 2285, "bottom_min_row": 2850,
+        "aperture_mm": 62.13, "width_mm": 69.7, "height_mm": 42.8, "min_r_mm": 13.9,
+        "base_height": 0.0, "fwhm_nominal_deg": 12.0,
+        "base_note": "top flange spans 69.7 mm, the aperture inside it is 62.13; "
+                     "no optical datum is dimensioned (twist-lock adapter mount); "
+                     "the wall bottom plane is taken at PCB level",
+    },
+    "lena": {
+        "label": "LEDiL C11979_LENA-S",
+        "file": "lena.pdf",
+        "url": "https://www.ledil.com/data/prod/Lena/11979/11979-ds.pdf",
+        "sha256": "1f5bc65bc0bb8dd9a345c99e4a12a19c8220fba05940f84fc6bfe4445906e79b",
+        "page": 1, "image_xref": 101,
+        "crop_px": (2900, 1500, 4800, 2900),
+        "lip_row": 1598, "scan_from_row": 1665,
+        "aperture_mm": 94.43, "width_mm": 111.0, "min_r_mm": 17.8,
+        "base_height": 0.0, "fwhm_nominal_deg": 12.0,
+        "base_note": "metallized PC; no optical datum is dimensioned (screw base); "
+                     "the wall bottom plane is taken at PCB level",
+    },
     "alise110": {
         "label": "LEDiL C16899_ALISE-110-S",
         "file": "alise110.pdf",
@@ -104,14 +131,24 @@ def _extract(part):
         return row_runs[np.abs(centers - axis_px).argmin(), 0]
 
     search = all_runs[scan_from:]
-    bottom_offset = max(range(len(search)), key=lambda offset: on_axis_run(search[offset]))
+    # a wide top flange's underside is longer than the base; commit where the bottom search starts
+    bottom_from = spec.get("bottom_min_row", spec["scan_from_row"]) - y0 - scan_from
+    bottom_offset = max(range(len(search))[bottom_from:], key=lambda offset: on_axis_run(search[offset]))
     bottom_px = bottom_offset + scan_from
     # committed mask for annotation lines crossing the cavity (section arrows, leader lines)
     valid = np.ones(crop.shape[0], dtype=bool)
     for a0, a1 in spec.get("mask_rows", []):
         valid[max(0, a0 - y0 - 3):a1 - y0 + 4] = False
     masked = crop[scan_from:] & valid[scan_from:, None]
-    first = np.where(masked.any(axis=0), masked.argmax(axis=0), -1).astype(float) + scan_from
+    # the optical surface is the inside line of the drawn wall band: take the END of the first
+    # dark run per column (the band's cavity-side edge), not its start (the outer silhouette)
+    first = np.full(crop.shape[1], -1.0)
+    for c in range(crop.shape[1]):
+        column = masked[:, c]
+        if column.any():
+            start = int(column.argmax())
+            inner = start + int(column[start:].argmin())  # first False at/after the run start
+            first[c] = inner + scan_from
     if spec.get("height_mm") and abs((bottom_px - (spec["lip_row"] - y0)) / px_per_mm
                                      - spec["height_mm"]) > 0.03 * spec["height_mm"]:
         raise ValueError(f"{part}: height {(bottom_px - (spec['lip_row'] - y0)) / px_per_mm:.2f} mm "
@@ -136,7 +173,11 @@ def _extract(part):
 @functools.lru_cache(maxsize=None)
 def profile(part):
     """(height above the emitter plane, radius) of the wall in mm, bottom to top"""
-    return _extract(part)[:2]
+    z, r = _extract(part)[:2]
+    # flat steps (flange tops) give one z for many columns; keep their mean radius
+    unique, inverse = np.unique(z, return_inverse=True)
+    mean_r = np.bincount(inverse, weights=r) / np.bincount(inverse)
+    return unique, mean_r
 
 
 def wall(part, offset=0.0, base_height=None, device=None):

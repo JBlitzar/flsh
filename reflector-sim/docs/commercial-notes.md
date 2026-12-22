@@ -29,6 +29,27 @@ uv run reflector ledil alise70    # one part
 
 Outputs are in `output/alise70/`, `output/barbara_s/` and `output/barbara_pf/`: `summary.json` with the two sweeps, `profile.csv`, `distribution3d.png`, and `profile_check.png`.
 
+## KCLP1858CR: two walls from a vector section
+
+`parts/khatod1858.py` reads the section A-A on page 5 of the KCLP1858CR test report (vector PDF). It revolves the unobstructed left-side wall curves: a primary band from a Ø72 rim down to a Ø26.5 bottom edge, and a suspended secondary cone (Ø21.98 top, Ø16.93 bottom) with an absorbing back. The base plate is opaque outside the Ø16.93 hole aligned with the secondary, so only rays launched inside r 8.47 mm count; the emitter sits at the base-bottom plane. Support ribs and the optional cover are omitted.
+
+```bash
+uv run reflector khatod1858
+```
+
+Outputs are in `output/kclp1858cr/`: `summary.json`, four surface CSVs, `distribution3d.png`, and a drawing overlay. The script checks the PDF hash and three straight drawing edges before tracing.
+
+## LEDiL ADELIA-110/70, ALISE-110, LENA: rasterized drawing views
+
+The newer LEDiL datasheets (ADELIA-110/70, ALISE-110, LENA) embed the mechanical drawing as one high-resolution raster image instead of vector paths, so `parts/ledil_image.py` digitizes them from pixels: it crops the committed view, calibrates px/mm from the dimensioned outer diameter, cross-checks the dimensioned height, scans the cavity boundary below the lip line, and rejects jumps off the wall curve. Row constants are committed per part and tied to the PDF hash. ADELIA-70's section shows a Ø69.7 top flange over a Ø62.13 aperture; LENA's Ø111 rim overhangs the cone, which springs from the Ø94.43 aperture inside it; ALISE-110's optimal LES plane is 2.6 mm below the wall bottom (per its 5:3 detail). No optical datum is dimensioned for the ADELIA twist-lock mounts or the LENA screw base, so their wall bottoms are taken at PCB level.
+
+```bash
+uv run reflector ledil-image         # all parts
+uv run reflector ledil-image lena    # one part
+```
+
+Outputs are in `output/<part>/`: `summary.json`, `profile.csv`, `distribution3d.png`, and `profile_check.png` (extraction overlay on the drawing view).
+
 ## MIRELLA-G2-S
 
 `uv run reflector mirella [drawing.pdf]` re-checks the extracted profile against the mechanical drawing and writes `output/mirella/profile_check.png` plus a MIRELLA-only `distribution3d.png`; without a PDF path it reads `/tmp/mirella/mech2.pdf`. The comparison against the optimized walls lives in `compare_reflectors.py` (`uv run reflector compare`), which traces MIRELLA with the other commercial parts.
@@ -50,12 +71,17 @@ Dimensions are from the drawings; beam angles are the manufacturers' FWHM figure
 | Khatod | KCLP1858MEVR | 72 x 58.15 | 18.64 | 30 deg | metallized PC | Khatod |
 | Khatod | KCLP1859CRVR | 109.8 x 63.6 | 49.37 | 12 deg | metallized PC | Khatod |
 | Khatod | KCLP1859CR | 109.8 x 61.85 | 26.5 primary neck; 51.0 secondary inlet | 12 deg | coated APEC | [Khatod](https://www.khatod.com/en/product/kclp1859cr/) |
+| Khatod | KCLP1858CR | 72 x 49.5 | 16.93 base hole | 12-24 deg | metallized PC | [Khatod test report](https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf) |
+| LEDiL | C16423_ADELIA-70-S | 69.7 x 42.8 | 27.71 | 8-24 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Adelia/16423/16423-ds.pdf) |
+| LEDiL | C18319_ADELIA-110-S | 109.8 x 57.9 | 36.4 | 8-24 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Adelia/18319/18319-ds.pdf) |
+| LEDiL | C16899_ALISE-110-S | 110 x 64 | 28 | 15-33 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Alise/16899/16899-ds.pdf) |
+| LEDiL | C11979_LENA-S | 111 x 80 | 35.63 | 5-30 deg variants | metallized PC | [LEDiL datasheet](https://www.ledil.com/data/prod/Lena/11979/11979-ds.pdf) |
 | LEDiL | F13700_BARBARA-S-PF | 70 x 41.7 | for LES <= 19 | 15 deg (12-22 deg) | metallized PC | DigiKey 711-2470-ND, $5.70 at 18, 6 weeks |
 | LEDiL | C16903_ALISE-70-S | 70 x 42 | for LES <= 19 | 15 deg nominal (18 deg measured) | anodized aluminium | RS 201-7685 |
 | LEDiL | C11552_BARBARA-S | 70 x 44.7 | for LES <= 19 | 18 deg (14-19 deg) | metallized PC | Octopart, 7 distributors |
 | LEDiL | F15558_MIRELLA-G2-S | 49.9 x 22.58 | 17.6 | ~15 deg | metallized PC | [LEDiL family sheet](https://www.ledil.com/data/prod/Mirella/Mirella-G2-sfds.pdf), [mechanical drawing](https://www.ledil.com/data/prod/Mirella/15558/F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf) |
 
-Wider 70-82 mm parts exist (BARBARA-G2-WW, LENINA-XW, ANGELINA-XW, ADELIA-70/75), but their 40-87 deg beams are not useful for throw.
+Wider 70-82 mm parts exist (BARBARA-G2-WW, LENINA-XW, ANGELINA-XW) whose 40-87 deg beams are not useful for throw; the ADELIA-70/75 S-variants are covered above.
 
 Regenerate the table check after a model change:
 

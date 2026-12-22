@@ -6,13 +6,33 @@ that reach the lip plane outside that radius are blocked.
 """
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
+import pymupdf
 import torch
 
+from .. import ROOT
 from ..core import optics
+
+# side-view drawings for the profile checks. "anchors" (rim row, flange left/right px, base
+# row) are measured once and committed where the view is not uniformly scaled or is cropped
+# (the br062 side view loses its bottom); views with "crop"/"rot" instead rely on the
+# auto-detected bounding box after stripping long dimension lines.
+CHECK_VIEWS = {
+    "br075": {"file": "br075.pdf", "page": 3, "xref": 33, "width_mm": 74.50,
+              "anchors": (12, 5, 214, 195)},
+    "br062": {"file": "br062.pdf", "page": 3, "xref": 32, "width_mm": 62.0,
+              "anchors": (330, 32, 260, 502)},
+    "hg085": {"file": "hg085.pdf", "page": 3, "xref": 13, "width_mm": 85.0,
+              "crop": (520, 20, 850, 600), "rot": 1},
+}
 
 
 class ProfileWall:
@@ -95,6 +115,58 @@ def load_profile(path):
         return values[:, z_col], values[:, r_col]
 
 
+def plot_check(stem, folder):
+    """overlay a profiles/<stem>.csv wall on its datasheet side view at the committed anchors"""
+    from .fetch_datasheets import SHEETS
+
+    spec = CHECK_VIEWS[stem]
+    drawing = ROOT / "datasheets" / spec["file"]
+    if hashlib.sha256(drawing.read_bytes()).hexdigest() != SHEETS[spec["file"]][1]:
+        raise ValueError(f"{drawing}: hash changed; recheck the overlay")
+    doc = pymupdf.open(drawing)
+    pix = pymupdf.Pixmap(doc, spec["xref"])
+    if pix.n > 3:
+        pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+    image = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3].mean(axis=2)
+    if "anchors" in spec:
+        rim_row, left, right, base_row = spec["anchors"]
+    else:
+        if spec.get("crop"):
+            c = spec["crop"]
+            image = image[c[1]:c[3], c[0]:c[2]]
+        if spec.get("rot"):
+            image = np.rot90(image, spec["rot"])
+        dark = image < 128
+        dark[:3, :] = dark[-3:, :] = dark[:, :3] = dark[:, -3:] = False  # drawing frame
+        # drop long, nearly-continuous dimension/extension lines so the bounding box is the part
+        height, width = dark.shape
+        for lines, other in ((dark.T, height), (dark, width)):
+            for i, line in enumerate(lines):
+                cols = np.flatnonzero(line)
+                if len(cols) and cols[-1] - cols[0] > 0.7 * other and line.sum() / (cols[-1] - cols[0]) > 0.8:
+                    lines[i] = False
+        rows_any = np.nonzero(dark.sum(axis=1) >= 0.1 * dark.sum(axis=1).max())[0]
+        cols_any = np.nonzero(dark.sum(axis=0) >= 0.1 * dark.sum(axis=0).max())[0]
+        top, bottom = rows_any[0], rows_any[-1]
+        left, right = cols_any[0], cols_any[-1]
+        rim_row, base_row = top, bottom
+    axis = (left + right) / 2
+    px_mm = (right - left) / spec["width_mm"]
+    z, r = load_profile(ROOT / "profiles" / f"{stem}.csv")
+    z = z - z[0]
+    depth = z[-1]
+    figure, axis_ = plt.subplots(figsize=(6, 8))
+    axis_.imshow(image, cmap="gray")
+    for sign in (-1, 1):
+        axis_.plot(axis + sign * r * px_mm, rim_row + (depth - z) * (base_row - rim_row) / depth,
+                   "r-", lw=1.2, label="profile" if sign == -1 else None)
+    axis_.set(title=f"{stem}: profile over {spec['file']} side view", xlabel="px", ylabel="px")
+    axis_.legend()
+    figure.tight_layout()
+    figure.savefig(Path(folder) / "profile_check.png", dpi=150)
+    plt.close(figure)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Trace a revolved reflector profile over the LED board.")
     parser.add_argument("profile", help="CSV with z (height above lip) and r (radius) in mm")
@@ -118,6 +190,8 @@ def main():
     folder = Path(__file__).resolve().parents[2] / "output" / Path(args.profile).stem
     folder.mkdir(parents=True, exist_ok=True)
     farfield.plot({wall.name: (state, weight)}, folder / "distribution3d.png", wall.name)
+    if Path(args.profile).stem in CHECK_VIEWS:
+        plot_check(Path(args.profile).stem, folder)
 
 
 if __name__ == "__main__":

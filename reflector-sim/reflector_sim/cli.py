@@ -68,10 +68,22 @@ def khatod(**kwargs):
     _run(khatod, **kwargs)
 
 
+def khatod1858(**kwargs):
+    """Trace the KCLP1858CR two-wall assembly from its drawing."""
+    from .parts import khatod1858
+    _run(khatod1858, **kwargs)
+
+
 def ledil(*parts, **kwargs):
     """Trace LEDiL walls from their drawings (all parts by default)."""
     from .parts import ledil
     _run(ledil, *parts, **kwargs)
+
+
+def ledil_image(*parts, **kwargs):
+    """Trace LEDiL walls digitized from rasterized drawing views (all parts by default)."""
+    from .parts import ledil_image
+    _run(ledil_image, *parts, **kwargs)
 
 
 def mirella(drawing=None):
@@ -106,7 +118,9 @@ def main():
         "compare": compare,
         "trace": trace,
         "khatod": khatod,
+        "khatod1858": khatod1858,
         "ledil": ledil,
+        "ledil-image": ledil_image,
         "mirella": mirella,
         "fetch-datasheets": fetch_datasheets,
         "test": test,

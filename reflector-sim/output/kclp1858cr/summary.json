@@ -1,0 +1,22 @@
+{
+ "name": "Khatod KCLP1858CR",
+ "rays": 400000,
+ "seed": 101,
+ "device": "mps",
+ "base_height_mm": 0,
+ "reflectance": 0.85,
+ "drawing": "https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf",
+ "drawing_sha256": "b601f221572a30e2efa433311a7e8dffcef3a7269f5f8910de015676f4087d4e",
+ "assumptions": [
+  "revolved left section; support rib omitted",
+  "emitter at the base-bottom plane; light enters through the \u00d816.93 base hole only (r > 8.47 mm is absorbed by the base)",
+  "secondary backside and edges absorb; no optional cover"
+ ],
+ "throw_gain": 9.521574273639585,
+ "soft_throw_gain": 8.725137710571289,
+ "flux_within_5deg": 0.05392662109375,
+ "flux_within_10deg": 0.1909302734375,
+ "spot_fraction": 0.067633505859375,
+ "soft_spot_fraction": 0.06818681955337524,
+ "flux_out": 0.673853359375
+}

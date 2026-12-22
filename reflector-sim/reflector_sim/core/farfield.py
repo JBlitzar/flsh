@@ -46,7 +46,7 @@ def maps(states):
 def plot(states, path, title):
     angular, radial, edges = maps(states)
     labels = list(states)
-    columns = 5 if len(labels) >= 6 else 2
+    columns = 6 if len(labels) >= 6 else 2
     map_rows = math.ceil(len(labels) / columns)
     wide = columns >= 5  # profile and bars share a row only when there is room
     rows = map_rows + (1 if wide else 2)
@@ -74,7 +74,7 @@ def plot(states, path, title):
     profile.set_ylim(0, 1.5 * max(max(values) for values in radial.values()))
     profile.grid(alpha=0.3)
     profile.legend(fontsize=7, ncol=2, loc="upper right", frameon=False)
-    bars = figure.add_subplot(grid[summary_row, 2:5] if wide else grid[summary_row + 1, :])
+    bars = figure.add_subplot(grid[summary_row, 2:columns] if wide else grid[summary_row + 1, :])
     scores = {label: optics.metrics(*states[label]) for label in labels}
     ranked = sorted(labels, key=lambda label: scores[label]["soft_throw_gain"], reverse=True)
     series = [("soft", lambda s: s["soft_throw_gain"]),

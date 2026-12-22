@@ -48,6 +48,26 @@ SHEETS = {
         "https://www.ledil.com/data/prod/Alise/16903/16903-ds.pdf",
         "f10e078945312a3dc94e400c93968d7d4792f14275b93a3cf3f963be45cc039a",
     ),
+    "adelia110.pdf": (
+        "https://www.ledil.com/data/prod/Adelia/18319/18319-ds.pdf",
+        "f2b5fda02866cfb34fbfa90e4132ee495b9b360d4d4ef43ba935034bd08bcf2c",
+    ),
+    "adelia70.pdf": (
+        "https://www.ledil.com/data/prod/Adelia/16423/16423-ds.pdf",
+        "4130ba3024fb10180e81ff83e8d5da8b3b51191366664ff2685d8a745a054f90",
+    ),
+    "alise110.pdf": (
+        "https://www.ledil.com/data/prod/Alise/16899/16899-ds.pdf",
+        "1158e4b7e610c676584a447e756b21c1046e2818836188a683514bd96e6a7aab",
+    ),
+    "lena.pdf": (
+        "https://www.ledil.com/data/prod/Lena/11979/11979-ds.pdf",
+        "1f5bc65bc0bb8dd9a345c99e4a12a19c8220fba05940f84fc6bfe4445906e79b",
+    ),
+    "kclp1858cr.pdf": (
+        "https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf",
+        "b601f221572a30e2efa433311a7e8dffcef3a7269f5f8910de015676f4087d4e",
+    ),
     "mirella_mechanical.pdf": (
         "https://www.ledil.com/data/prod/Mirella/15558/"
         "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf",

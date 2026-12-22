@@ -23,7 +23,7 @@ for count in (1, 2, 3, 4, 5, 12, 13):
     profile = next(axis for axis in figure.axes
                    if axis.lines and axis.get_ylabel().startswith("intensity"))
     assert profile.get_subplotspec().colspan.stop - profile.get_subplotspec().colspan.start == 2
-    assert bars.get_subplotspec().colspan.stop - bars.get_subplotspec().colspan.start == (3 if wide else 2)
+    assert bars.get_subplotspec().colspan.stop - bars.get_subplotspec().colspan.start == (4 if wide else 2)
     occupied = set()
     for panel in [axis for axis in figure.axes if axis.images] + [profile, bars]:
         span = panel.get_subplotspec()
