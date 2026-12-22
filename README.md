@@ -170,11 +170,11 @@ Okay, so you want to actually build this thing.
 
 It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. The thermal management included is not optional! If you're going to use it to vaporize/burn stuff, don't do it from above or below because then gunk will get on the LEDs[^ledhealth] (you can clean it with isopropanol though)
 
-[^ledhealth]: gunk on the LEDs looks bad, smells bad, is bad for the LEDs, and reduces optical output
+[^ledhealth]: having gunk on the LEDs looks bad, smells bad, is bad for the LEDs, and reduces optical output
 
 Also you probably shouldn't leave it running for more than a few minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
-You should really know what you're doing wrt the lithium batteries. If you're not experienced with them, either don't do this or go learn.
+You should really know what you're doing wrt the lithium batteries. If you're not experienced with them, either don't do this or go learn first.
 
 Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and clip the bench leads straight into the female XT60!
 
@@ -249,8 +249,8 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 | LED PCB                                   | N/A                                                                                       | 2.44          |                                               |
 | Boost components                          | N/A                                                                                       | 18            | See fabrication BOM and note                  |
 | heat sink                                 | flea market                                                                               | 0             | See heatsink notes                            |
-| thermal paste                             | friend                                                                                    | 0             | lol. Any will work.                           |
-| 2x matched 10A+ 21700                     | https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery              | 8             | lol                                           |
+| thermal paste                             | friend                                                                                    | 0             | Any will work.                           |
+| 2x matched 10A+ 21700                     | https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery              | 8             |                                            |
 | MIRELLA optic                             | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518              | 4             | already own. source a better one if you want. See note above! |
 | XT60 male/female, thick wires, 5A+ switch | N/A                                                                                       | 0             | already own                                   |
 | Fonsan DFB0412M fan                       | https://www.coolerguys.com/products/fonsan-delta-40x20mm-medium-speed-2-wire-fan-dfb0412m | 0             | friend                                        |
