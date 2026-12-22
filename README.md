@@ -219,7 +219,11 @@ Don't just take it from me! See what people are saying about flsh:
 
 ## Experimental computational optics
 
-[reflector-sim](reflector-sim/) has a small gpu-accelerated 3d monte-carlo raytracer to newton-hillclimb different reflector profiles and generate some nice matplotlib figures. Depending on how big you get the reflector get, this could potentially outperform mirella by several times on throw. Also, according to sim, the best off-the-shelf reflector is probably going to be the Optosource BR07515-C1C, although it's not exactly easy to buy, since the company's mainly focused on oem/b2b stuff. 
+[reflector-sim](reflector-sim/) is as a small gpu-accelerated 3d monte-carlo raytracer for newton-hillclimbing custom reflector profiles. It also extracts wall profiles from manufacturer drawings (khatod, ledil, optosource) and traces those commercial parts. The build uses a mirella optic today, but per the sim, we can do a lot better: an 80 mm custom wall scores ~4.5x mirella on soft throw (26 vs 5.7), so if you want more throw than the stock optic gives you, this is the tool that says how much is on the table and what the wall looks like. 80mm (and past 80mm) is kind of bulky though. According to sim, the best off-the-shelf reflector is the Khatod [KCLP1859CR](https://www.digikey.com/en/products/detail/khatod-north-america-llc/KCLP1859CR/5805785), which is readily available on digikey for $7[^b2boptics].
+
+[^b2boptics]: Unlike it's close runner-up the BR07515-C1C-BV18, which can only be bought through OEM channels from 乔光Optosource, and is both out of stock and MOQ 500 according to Yuki from sales.
+
+![Far-field comparison of custom and commercial reflectors](reflector-sim/output/comparison/distribution3d.png)
 
 
 ## About cost
@@ -236,7 +240,7 @@ This is a ballpark, YMMV based on sourcing, promotions, discounts, flea market l
 | heat sink                                 | flea market                                                                               | 0             | See heatsink notes                            |
 | thermal paste                             | friend                                                                                    | 0             | lol. Any will work.                           |
 | 2x matched 10A+ 21700                     | https://www.18650batterystore.com/products/eve-50e-21700-5000mah-15a-battery              | 8             | lol                                           |
-| MIRELLA optic                             | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518              | 4             | already own. source a better one if you want. |
+| MIRELLA optic                             | https://www.digikey.com/en/products/detail/ledil/F15558-MIRELLA-G2-S/7319518              | 4             | already own. source a better one if you want. See note above! |
 | XT60 male/female, thick wires, 5A+ switch | N/A                                                                                       | 0             | already own                                   |
 | Fonsan DFB0412M fan                       | https://www.coolerguys.com/products/fonsan-delta-40x20mm-medium-speed-2-wire-fan-dfb0412m | 0             | friend                                        |
 |                                           |                                                                                           |               |                                               |
