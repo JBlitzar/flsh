@@ -35,6 +35,7 @@ Held-out far-field intensity at 400k rays, all reflectors traced with the same m
 - Commercial parts top out around the 60 mm custom wall. The best off-the-shelf part (BR07515, 75 mm across and 65 mm deep) matches the 60 mm custom wall on soft throw. The narrow-beam BARBARA, MIRELLA, and 62/85 mm cones are not competitive for throw.
 - The bigger LEDiL parts look better on paper than they trace. ADELIA-110/70, ALISE-110, and LENA are plain straight cones on the inside (their sections confirm it), and a straight cone is a poor collimator for a source at its base — only ALISE-70's drawn curve happens to sit on the ideal collimation slope. Their rated 8-30° beams rely on facet and prism detail a smooth revolved wall cannot reproduce, so treat those rows as lower bounds, like the BARBARA caveat below.
 - So a custom wall is only worth it at 80 mm — and 80 mm × ~100 mm deep is a big, bulky can. If that is too bulky for the build, the Khatod [KCLP1859CR](https://www.digikey.com/en/products/detail/khatod-north-america-llc/KCLP1859CR/5805785) is about $7 on DigiKey: slightly more soft throw than BR075, at the cost of flux (0.718, its suspended secondary wall absorbs more light).
+  - [ALISE-70-S](https://www.digikey.com/en/products/detail/ledil/c16903-alise-70-s/14123658) is also a top contender comparable to kclp available on digikey. It's only $2.65.
 
 ## How it works
 
