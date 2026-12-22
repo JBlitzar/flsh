@@ -68,9 +68,10 @@ class Khatod1858Wall(Assembly):
 
 
 def trace(wall, rays, reflectance=REFLECTANCE, record=False, max_bounces=8):
+    state, weight, path = trace_chunks(wall, rays, reflectance, record, max_bounces)
     # the base plate is opaque outside the Ø16.93 hole aligned with the secondary
-    return trace_chunks(wall, rays, reflectance, record, max_bounces,
-                        lambda part: torch.hypot(part[0], part[1]) <= HOLE_R)
+    inside = torch.hypot(rays[0], rays[1]) <= HOLE_R
+    return state, torch.where(inside, weight, torch.zeros_like(weight)), path
 
 
 def check_drawing(drawing, folder):

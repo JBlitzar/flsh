@@ -60,14 +60,14 @@ class KhatodWall(Assembly):
 
 
 def trace(wall, rays, reflectance=REFLECTANCE, record=False, max_bounces=8):
-    def within_base(part):
-        if wall.base_height <= 0:
-            return torch.ones_like(part[0], dtype=torch.bool)
-        rise = (wall.base_height - part[2]).clamp(min=0) / part[5].clamp(min=1e-8)
-        radius = torch.hypot(part[0] + rise * part[3], part[1] + rise * part[4])
-        return radius <= wall.profiles["primary"][-1, 1]
+    state, weight, path = trace_chunks(wall, rays, reflectance, record, max_bounces)
+    if wall.base_height <= 0:
+        return state, weight, path
 
-    return trace_chunks(wall, rays, reflectance, record, max_bounces, within_base)
+    rise = (wall.base_height - rays[2]).clamp(min=0) / rays[5].clamp(min=1e-8)
+    radius = torch.hypot(rays[0] + rise * rays[3], rays[1] + rise * rays[4])
+    inside_base = radius <= wall.profiles["primary"][-1, 1]
+    return state, torch.where(inside_base, weight, torch.zeros_like(weight)), path
 
 
 def check_drawing(drawing, folder):

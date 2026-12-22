@@ -258,7 +258,7 @@ def run(part, rays_count=400_000, device_name="auto"):
         "assumptions": ["cavity boundary = topmost dark pixel per column; scale calibrated on the "
                         "dimensioned lip diameter and cross-checked against the dimensioned height",
                         f"smooth revolved surface; {spec['material']} wall at {reflectance:.0%} reflectance"],
-        "nominal": {key: float(value) for key, value in nominal.items()},
+        "nominal": nominal,
         "wall_offset_sweep": {f"{offset:.1f} mm": _measure(part, offset, base, rays, device)
                               for offset in OFFSETS_MM if offset < profile(part)[1].min()},
         "base_height_sweep": {f"{base + shift:.2f} mm": _measure(part, 0.0, base + shift, rays, device)

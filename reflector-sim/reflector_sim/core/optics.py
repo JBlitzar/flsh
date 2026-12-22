@@ -3,7 +3,7 @@
 Each LED is an R1.8 mm dome centered 0.35 mm above the board, emitting with the datasheet p12 pattern.
 Default source "uniform": each dome has uniform luminance, so from any direction it looks like an evenly lit disc
 (rays start on the disc perpendicular to their direction, pushed onto the dome surface). Source "hbot" reproduces
-h-bot's model: uniform points on the dome surface, which makes the rim brighter than a uniform-luminance dome allows when seen from above.
+h-bot's model: uniform points on the dome surface, which makes the rim brighter than a uniform-luminance dome can appear from above.
 Wall reflectance depends on the finish (see MATERIAL_REFLECTANCE), light sent back toward the board is lost,
 at most 4 bounces.
 Coordinates: mm, z = 0 is the board top, the wall is r = R(z, phi) for 0 <= z <= depth.

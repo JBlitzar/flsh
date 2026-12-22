@@ -4,7 +4,7 @@ import math
 import numpy as np
 import torch
 
-from reflector_sim.parts.assembly import Assembly, trace
+from reflector_sim.parts.assembly import Assembly, trace, trace_chunks
 from reflector_sim.parts.khatod import KhatodWall, profiles
 
 
@@ -47,6 +47,17 @@ returning = Assembly([([(0, 2), (10, 2)], 1), ([(5, 1), (5, 3)], 1)])
 state, weight, path = trace(returning, ray((0, 0, 1), (0.3, 0, 1)), record=True)
 assert path is not None
 assert weight[0] == 0 and state[5][0] < 0 and len(path) >= 3
+
+lost = ray((0, 0, 1), (0.3, 0, 1))
+survivor = ray((0, 0, 1), (0, 0, 1))
+many = tuple(torch.cat([v.repeat(16384), w.repeat(4000)]) for v, w in zip(lost, survivor))
+chunked_state, chunked_weight, chunked_path = trace_chunks(returning, many, record=True)
+whole_state, whole_weight, whole_path = trace(returning, many, record=True)
+assert all(torch.equal(a, b) for a, b in zip(chunked_state, whole_state))
+assert torch.equal(chunked_weight, whole_weight)
+assert len(chunked_path) == len(whole_path)
+assert all(torch.equal(a, b) for frame_a, frame_b in zip(chunked_path, whole_path)
+           for a, b in zip(frame_a, frame_b))
 
 section = profiles()
 assert abs(section["primary"][-1, 0]) < 1e-6
