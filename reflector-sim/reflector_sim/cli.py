@@ -22,8 +22,11 @@ def _run(module, *args, **kwargs):
         if value is False or value is None:
             continue
         argv.append(f"--{key.replace('_', '-')}")
-        if value is not True:
-            argv.append(str(value))
+        if value is True:
+            continue
+        if isinstance(value, (tuple, list)):
+            value = ",".join(str(item) for item in value)
+        argv.append(str(value))
     sys.argv = argv
     module.main()
 
