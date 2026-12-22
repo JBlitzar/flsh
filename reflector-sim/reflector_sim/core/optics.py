@@ -150,7 +150,7 @@ def trace(wall, rays, reflectance=FOIL_REFLECTANCE, record=False):
         alive[index] = keep
         for array, value, old in ((ox, x_hit, x0), (oy, y_hit, y0), (oz, z_hit, z0), (dx, new[0], dx0), (dy, new[1], dy0), (dz, new[2], dz0)):
             array[index] = torch.where(keep, value, old)
-        if record:
+        if path is not None:
             path.append((ox.clone(), oy.clone(), oz.clone()))
     weight = torch.where(alive, torch.zeros_like(weight), weight)
     return (ox, oy, oz, dx, dy, dz), weight, path
@@ -158,12 +158,12 @@ def trace(wall, rays, reflectance=FOIL_REFLECTANCE, record=False):
 
 def bare_on_axis_intensity():
     """on-axis intensity per unit emitted flux of the bare LEDs"""
-    return 1 / FLUX_PER_PEAK
+    return 1 / float(FLUX_PER_PEAK)
 
 
 def _window_solid_angle(width_deg):
     sigma = math.radians(width_deg)
-    return np.trapezoid(np.exp(-np.sin(_theta) ** 2 / (2 * sigma**2)) * 2 * np.pi * np.sin(_theta), _theta)
+    return float(np.trapezoid(np.exp(-np.sin(_theta) ** 2 / (2 * sigma**2)) * 2 * np.pi * np.sin(_theta), _theta))
 
 
 def soft_throw_gain(state, weight, width_deg=THROW_CONE_DEG):

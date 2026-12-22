@@ -45,6 +45,7 @@ assert torch.isinf(distance[0])
 
 returning = Assembly([([(0, 2), (10, 2)], 1), ([(5, 1), (5, 3)], 1)])
 state, weight, path = trace(returning, ray((0, 0, 1), (0.3, 0, 1)), record=True)
+assert path is not None
 assert weight[0] == 0 and state[5][0] < 0 and len(path) >= 3
 
 section = profiles()

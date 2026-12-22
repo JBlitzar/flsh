@@ -9,6 +9,7 @@ and rejects points that jump off the wall curve (dimension lines crossing the vi
 import functools
 import hashlib
 import json
+from typing import NotRequired, TypedDict
 
 import matplotlib
 
@@ -22,10 +23,34 @@ from .. import ROOT
 from ..core import farfield
 from ..core import optics
 from . import reflector
-from .ledil import OFFSETS_MM, fwhm_deg
+from .ledil import OFFSETS_MM, PartSummary, fwhm_deg
 
 DARK = 128
-PARTS = {
+
+
+class PartSpec(TypedDict):
+    label: str
+    file: str
+    url: str
+    sha256: str
+    page: int
+    image_xref: int
+    crop_px: tuple[int, int, int, int]
+    lip_row: int
+    scan_from_row: int
+    bottom_min_row: NotRequired[int]
+    mask_rows: NotRequired[list[tuple[int, int]]]
+    aperture_mm: float
+    width_mm: float
+    height_mm: NotRequired[float]
+    min_r_mm: float
+    material: str
+    base_height: float
+    fwhm_nominal_deg: float
+    base_note: str
+
+
+PARTS: dict[str, PartSpec] = {
     "adelia110": {
         "label": "LEDiL C18319_ADELIA-110-S",
         "file": "adelia110.pdf",
@@ -149,15 +174,16 @@ def _extract(part):
             start = int(column.argmax())
             inner = start + int(column[start:].argmin())  # first False at/after the run start
             first[c] = inner + scan_from
-    if spec.get("height_mm") and abs((bottom_px - (spec["lip_row"] - y0)) / px_per_mm
-                                     - spec["height_mm"]) > 0.03 * spec["height_mm"]:
+    height_mm = spec.get("height_mm")
+    if height_mm and abs((bottom_px - (spec["lip_row"] - y0)) / px_per_mm
+                         - height_mm) > 0.03 * height_mm:
         raise ValueError(f"{part}: height {(bottom_px - (spec['lip_row'] - y0)) / px_per_mm:.2f} mm "
-                         f"differs from the expected {spec['height_mm']} mm; recheck the crop")
+                         f"differs from the expected {height_mm} mm; recheck the crop")
     columns = np.flatnonzero(first >= 0)
     first = first[columns]
     r_px = np.abs(columns - axis_px)
     keep = (r_px > 2 * px_per_mm) & (r_px < spec["width_mm"] / 2 * px_per_mm + 0.6 * px_per_mm)
-    if spec.get("min_r_mm"):  # the bottom opening is open; central columns only see the socket
+    if spec["min_r_mm"]:  # the bottom opening is open; central columns only see the socket
         keep &= r_px > spec["min_r_mm"] * px_per_mm
     columns, r_px, first = columns[keep], r_px[keep], first[keep]
     order = np.argsort(r_px)
@@ -224,7 +250,7 @@ def run(part, rays_count=400_000, device_name="auto"):
     reflectance = optics.material_reflectance(spec["material"])
     state, weight, _ = trace(wall(part, 0.0, base, device), rays, reflectance=reflectance)
     nominal = {**optics.metrics(state, weight), "fwhm_deg": fwhm_deg(state, weight)}
-    summary = {
+    summary: PartSummary = {
         "part": spec["label"], "rays": rays_count, "seed": 101, "device": str(device),
         "material": spec["material"], "reflectance": reflectance, "drawing": spec["url"],
         "drawing_sha256": spec["sha256"], "aperture_mm": spec["aperture_mm"],

@@ -58,7 +58,7 @@ def plot(states, path, title):
         panel = figure.add_subplot(grid[row, column])
         scale_max = max(float(np.percentile(angular[label], 99.9)), 1e-12)
         image = panel.imshow(angular[label].T, origin="lower",
-                             extent=[-HALF_DEG, HALF_DEG] * 2, vmin=0, vmax=scale_max,
+                             extent=(-HALF_DEG, HALF_DEG, -HALF_DEG, HALF_DEG), vmin=0, vmax=scale_max,
                              cmap="inferno", aspect="equal")
         panel.add_patch(plt.Circle((0, 0), TARGET_DEG, fill=False, ec="white", ls="--", lw=1.2))
         panel.set(title=label, xlabel="x angle (deg)", ylabel="y angle (deg)")

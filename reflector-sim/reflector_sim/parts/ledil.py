@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import sys
+from typing import TypedDict
 
 import matplotlib
 
@@ -28,7 +29,44 @@ from ..core import optics
 from . import reflector
 
 POINT_MM = 25.4 / 72
-PARTS = {
+
+
+class PartSpec(TypedDict):
+    label: str
+    file: str
+    url: str
+    sha256: str
+    wall: int
+    fillet: int | None
+    axis_pt: float
+    datum_pt: float
+    clip_pt: tuple[int, int, int, int]
+    base_height: float
+    aperture_mm: float
+    material: str
+    base_note: str
+
+
+class PartSummary(TypedDict):
+    part: str
+    rays: int
+    seed: int
+    device: str
+    material: str
+    reflectance: float
+    drawing: str
+    drawing_sha256: str
+    aperture_mm: float
+    base_height_mm: float
+    base_positioning: str
+    profile_kind: str
+    assumptions: list[str]
+    nominal: dict[str, float]
+    wall_offset_sweep: dict[str, dict[str, float]]
+    base_height_sweep: dict[str, dict[str, float]]
+
+
+PARTS: dict[str, PartSpec] = {
     "alise70": {
         "label": "LEDiL C16903_ALISE-70-S",
         "file": "alise70_mechanical.pdf",
@@ -143,9 +181,9 @@ def plot_check(part, folder):
     clip = fitz.Rect(*spec["clip_pt"])
     pixmap = page.get_pixmap(clip=clip, dpi=300)
     base = spec["base_height"]
-    extent = [(clip.x0 - spec["axis_pt"]) * POINT_MM, (clip.x1 - spec["axis_pt"]) * POINT_MM,
+    extent = ((clip.x0 - spec["axis_pt"]) * POINT_MM, (clip.x1 - spec["axis_pt"]) * POINT_MM,
               (spec["datum_pt"] - clip.y1) * POINT_MM + base,
-              (spec["datum_pt"] - clip.y0) * POINT_MM + base]
+              (spec["datum_pt"] - clip.y0) * POINT_MM + base)
     figure, axis = plt.subplots(figsize=(10, 8))
     axis.imshow(plt.imread(io.BytesIO(pixmap.tobytes("png"))), extent=extent)
     z, r = profile(part)
@@ -172,7 +210,7 @@ def run(part, rays_count=400_000, device_name="auto"):
     reflectance = optics.material_reflectance(spec["material"])
     state, weight, _ = trace(wall(part, 0.0, base, device), rays, reflectance=reflectance)
     nominal = {**optics.metrics(state, weight), "fwhm_deg": fwhm_deg(state, weight)}
-    summary = {
+    summary: PartSummary = {
         "part": spec["label"], "rays": rays_count, "seed": 101, "device": str(device),
         "material": spec["material"], "reflectance": reflectance, "drawing": spec["url"],
         "drawing_sha256": spec["sha256"], "aperture_mm": spec["aperture_mm"],

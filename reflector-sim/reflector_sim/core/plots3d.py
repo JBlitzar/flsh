@@ -121,6 +121,7 @@ def plot_rays(wall, depth, goal, path, device, count=150):
     rays = optics.sample_rays(count, 3, device)
     with torch.no_grad():
         state, weight, history = optics.trace(wall, rays, record=True)
+    assert history is not None
     stop = optics.SPOT_DISTANCE if goal == "spot" else depth + 25.0
     x, y, z, r = surface_grid(wall, depth, device, n_z=30, n_phi=121)
     limit = max(VIEW_LIMIT, float(np.ceil(1.15 * r.max() / 5) * 5))

@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import time
+from typing import TypedDict
 
 import numpy as np
 import torch
@@ -21,6 +22,25 @@ from . import ROOT
 from .core import optics
 from .core import walls
 from .core import objective
+
+
+class OptimizationSummary(TypedDict):
+    goal: str
+    mode: str
+    degree: int
+    max_aperture_mm: float
+    aperture_mm: float
+    seed_profile: str
+    seed_score: float
+    depth_mm: float
+    row_coefficients: list[float]
+    middle_coefficients: list[float]
+    diagonal_coefficients: list[float]
+    evaluations: int
+    iterations: int
+    opt_seconds: float
+    joint_score: float
+    final_gradient_l2: float
 
 
 def summary_json(metadata):
@@ -33,6 +53,7 @@ def evaluate_with_optimizer(goal, degree, rays, device, params, freeform):
     p_tensor = torch.tensor(params, dtype=torch.float32, device=device, requires_grad=True)
     score = objective.soft_score(p_tensor, degree, rays, goal, device, freeform)
     score.backward()
+    assert p_tensor.grad is not None
     gradient = p_tensor.grad.detach().cpu().numpy().copy()
     return -float(score.detach()), -gradient
 
@@ -51,6 +72,8 @@ def choose_seed(profiles, degree, max_radius, depth_cap, rays, goal, device, fre
                                                degree, rays, goal, device, freeform))
         if best is None or score > best[0]:
             best = (score, name, seed)
+    if best is None:
+        raise ValueError("No starting profiles to score")
     return best
 
 
@@ -80,7 +103,8 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=Fals
     ]
     bounds.extend([[walls.MIN_RADIUS, max_radius]] * (3 * n if freeform else n))  # coefficients
 
-    result = minimize(evaluate_for_minimize, seed, method='L-BFGS-B', jac=True, bounds=bounds,
+    result = minimize(lambda params: evaluate_with_optimizer(goal, degree_int, rays, device, params, freeform),
+                      seed, method='L-BFGS-B', jac=True, bounds=bounds,
                       options={'maxiter': max_iterations, 'ftol': 1e-8, 'gtol': 1e-8})
     opt_time = time.time() - start_time
 
@@ -105,7 +129,7 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=Fals
         zz, pp = torch.meshgrid(z_grid, phi_grid, indexing="ij")
         aperture = 2 * float(final_wall.radius_at(zz, pp).max())
 
-    output = {
+    output: OptimizationSummary = {
         'goal': goal,
         'mode': 'freeform' if freeform else 'revolution',
         'degree': degree_int,

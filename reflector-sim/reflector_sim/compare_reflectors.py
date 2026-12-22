@@ -69,7 +69,7 @@ def main():
     rays = optics.sample_rays(args.rays, args.seed, device)
     rows, states = [], {"bare LEDs": (rays, torch.ones_like(rays[0]))}
 
-    def add(name, profile, trace_fn=optics.trace, reflectance=None):
+    def add(name: str, profile, trace_fn=optics.trace, reflectance=None):
         extra = {} if reflectance is None else {"reflectance": reflectance}
         state, weight, _ = trace_fn(profile, rays, **extra)
         result = optics.metrics(state, weight)

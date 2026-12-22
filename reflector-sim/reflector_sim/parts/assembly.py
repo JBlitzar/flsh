@@ -5,7 +5,7 @@ from ..core import optics
 
 
 class Assembly:
-    def __init__(self, surfaces, device="cpu"):
+    def __init__(self, surfaces, device: str | torch.device = "cpu"):
         segments, coatings = [], []
         for points, coating in surfaces:
             points = torch.as_tensor(points, dtype=torch.float32, device=device)
@@ -98,6 +98,6 @@ def trace(assembly, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max
             array[target] = value
         weight[target] *= reflectance * assembly.coatings[selected]
         alive[target] = weight[target] > 0
-        if record:
+        if path is not None:
             path.append(tuple(v.clone() for v in state[:3]))
     return tuple(state), weight, path

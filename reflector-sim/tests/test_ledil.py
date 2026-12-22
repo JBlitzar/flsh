@@ -1,10 +1,17 @@
 """checks the LEDiL wall extraction against the dimensioned drawing and a short trace"""
 import numpy as np
+from typing import TypedDict
 
 from reflector_sim.parts import ledil
 from reflector_sim.core import optics
 
-EXPECTED = {
+class ExpectedProfile(TypedDict):
+    lip: tuple[float, float]
+    rim: tuple[float, float]
+    aperture: float
+
+
+EXPECTED: dict[str, ExpectedProfile] = {
     "alise70": {"lip": (13.04, 2.6), "rim": (31.97, 43.2), "aperture": 25.0},
     "barbara_s": {"lip": (10.28, 0.0), "rim": (33.43, 43.45), "aperture": 19.22},
     "barbara_pf": {"lip": (12.20, 0.66), "rim": (33.43, 40.36), "aperture": 22.16},

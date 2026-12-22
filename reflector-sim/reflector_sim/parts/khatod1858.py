@@ -55,7 +55,7 @@ def profiles(base_height=0):
 
 
 class Khatod1858Wall(Assembly):
-    def __init__(self, base_height=0, device="cpu"):
+    def __init__(self, base_height=0, device: str | torch.device = "cpu"):
         self.profiles = profiles(base_height)
         primary, outer, secondary, back = self.profiles.values()
         surfaces = [(primary, 1), (secondary, 1), (outer, 0), (back, 0),
@@ -115,8 +115,8 @@ def check_drawing(drawing, folder):
     pixmap = page.get_pixmap(clip=box, matrix=pymupdf.Matrix(8, 8), alpha=False)
     image = np.frombuffer(pixmap.samples, dtype=np.uint8).reshape(pixmap.height, pixmap.width, 3)
     figure, axis = plt.subplots(figsize=(11, 8))
-    axis.imshow(image, extent=[(box.x0 - AXIS) * MM_PER_POINT, (box.x1 - AXIS) * MM_PER_POINT,
-                               (BASE - box.y1) * MM_PER_POINT, (BASE - box.y0) * MM_PER_POINT])
+    axis.imshow(image, extent=((box.x0 - AXIS) * MM_PER_POINT, (box.x1 - AXIS) * MM_PER_POINT,
+                               (BASE - box.y1) * MM_PER_POINT, (BASE - box.y0) * MM_PER_POINT))
     for (name, points), color in zip(profiles().items(), ("tab:red", "tab:orange", "tab:blue", "tab:cyan")):
         for sign in (-1, 1):
             axis.plot(sign * points[:, 1], points[:, 0], color=color, lw=1.3,

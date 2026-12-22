@@ -49,7 +49,7 @@ def profiles(subdivisions=256, base_height=0):
 
 
 class KhatodWall(Assembly):
-    def __init__(self, base_height=0, device="cpu", subdivisions=256, back_reflective=False):
+    def __init__(self, base_height=0, device: str | torch.device = "cpu", subdivisions=256, back_reflective=False):
         self.profiles = profiles(subdivisions, base_height)
         primary, inner, back = self.profiles.values()
         surfaces = [(primary, 1), (inner, 1), (back, float(back_reflective)),
@@ -101,8 +101,8 @@ def check_drawing(drawing, folder):
     pixmap = page.get_pixmap(clip=box, matrix=pymupdf.Matrix(8, 8), alpha=False)
     image = np.frombuffer(pixmap.samples, dtype=np.uint8).reshape(pixmap.height, pixmap.width, 3)
     figure, axis = plt.subplots(figsize=(11, 8))
-    axis.imshow(image, extent=[(box.x0 - AXIS) * MM_PER_POINT, (box.x1 - AXIS) * MM_PER_POINT,
-                              (BASE - box.y1) * MM_PER_POINT, (BASE - box.y0) * MM_PER_POINT])
+    axis.imshow(image, extent=((box.x0 - AXIS) * MM_PER_POINT, (box.x1 - AXIS) * MM_PER_POINT,
+                              (BASE - box.y1) * MM_PER_POINT, (BASE - box.y0) * MM_PER_POINT))
     for (name, points), color in zip(profiles(64).items(), ("tab:red", "tab:blue", "tab:orange")):
         for sign in (-1, 1):
             axis.plot(sign * points[:, 1], points[:, 0], color=color, lw=1.3,

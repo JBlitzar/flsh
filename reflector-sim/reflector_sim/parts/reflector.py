@@ -9,6 +9,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 import matplotlib
 
@@ -20,12 +21,23 @@ import torch
 
 from .. import ROOT
 from ..core import optics
+from ..core import farfield
+
+
+class CheckView(TypedDict):
+    file: str
+    page: int
+    xref: int
+    width_mm: float
+    anchors: NotRequired[tuple[int, int, int, int]]
+    crop: NotRequired[tuple[int, int, int, int]]
+    rot: NotRequired[int]
 
 # side-view drawings for the profile checks. "anchors" (rim row, flange left/right px, base
 # row) are measured once and committed where the view is not uniformly scaled or is cropped
 # (the br062 side view loses its bottom); views with "crop"/"rot" instead rely on the
 # auto-detected bounding box after stripping long dimension lines.
-CHECK_VIEWS = {
+CHECK_VIEWS: dict[str, CheckView] = {
     "br075": {"file": "br075.pdf", "page": 3, "xref": 33, "width_mm": 74.50,
               "anchors": (12, 5, 214, 195)},
     "br062": {"file": "br062.pdf", "page": 3, "xref": 32, "width_mm": 62.0,
@@ -86,7 +98,7 @@ def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False):
     start = (lip_x, lip_y, oz + rise - wall.lip_height, dx, dy, dz)
     state, weight, path = optics.trace(wall, start, reflectance=reflectance, record=record)
     state = (state[0], state[1], state[2] + wall.lip_height, state[3], state[4], state[5])
-    if record:
+    if path is not None:
         path = [(ox.clone(), oy.clone(), oz.clone())] + [(x, y, z + wall.lip_height) for x, y, z in path]
     return state, torch.where(blocked, torch.zeros_like(weight), weight), path
 
@@ -131,10 +143,10 @@ def plot_check(stem, folder):
     if "anchors" in spec:
         rim_row, left, right, base_row = spec["anchors"]
     else:
-        if spec.get("crop"):
+        if "crop" in spec:
             c = spec["crop"]
             image = image[c[1]:c[3], c[0]:c[2]]
-        if spec.get("rot"):
+        if "rot" in spec:
             image = np.rot90(image, spec["rot"])
         dark = image < 128
         dark[:3, :] = dark[-3:, :] = dark[:, :3] = dark[:, -3:] = False  # drawing frame
@@ -185,8 +197,6 @@ def main():
     metrics = optics.metrics(state, weight)
     result = {"name": wall.name, "lip_height_mm": wall.lip_height, "depth_mm": wall.depth, **metrics}
     print(json.dumps(result, indent=1))
-    import farfield
-
     folder = Path(__file__).resolve().parents[2] / "output" / Path(args.profile).stem
     folder.mkdir(parents=True, exist_ok=True)
     farfield.plot({wall.name: (state, weight)}, folder / "distribution3d.png", wall.name)

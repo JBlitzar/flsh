@@ -34,6 +34,7 @@ def value_and_gradient(goal, degree, rays, device, rim_step=0.05):
         parameters = torch.tensor(p, dtype=torch.float32, device=device, requires_grad=True)
         score = soft_score(parameters, degree, rays, goal, device)
         score.backward()
+        assert parameters.grad is not None
         gradient = parameters.grad.cpu().double().numpy()
         for i in rim_indices(degree):
             step = np.zeros_like(p)

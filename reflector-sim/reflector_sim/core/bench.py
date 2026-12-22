@@ -15,9 +15,10 @@ for name in devices:
     wall = walls.FreeformWall(30.0, PROFILE, PROFILE, PROFILE, device)
     rays = optics.sample_rays(RAY_COUNT, 1, device)
     times = []
+    scores = []
     for repeat in range(4):
         start = time.perf_counter()
         state, weight, _ = optics.trace(wall, rays)
-        score = float(optics.soft_throw_gain(state, weight))
+        scores.append(float(optics.soft_throw_gain(state, weight)))
         times.append(time.perf_counter() - start)
-    print(f"{name}: first {times[0]*1e3:.0f} ms, steady {min(times[1:])*1e3:.0f} ms per evaluation, score {score:.4f}")
+    print(f"{name}: first {times[0]*1e3:.0f} ms, steady {min(times[1:])*1e3:.0f} ms per evaluation, score {scores[-1]:.4f}")

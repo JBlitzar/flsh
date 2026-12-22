@@ -87,8 +87,8 @@ def check_drawing(pdf_path):
     folder.mkdir(parents=True, exist_ok=True)
     pixmap.save(folder / "section.png")
     figure, axis = plt.subplots(figsize=(9, 5))
-    axis.imshow(plt.imread(folder / "section.png"), extent=[(x0 - AXIS_X_PT) * POINT_MM, (x1 - AXIS_X_PT) * POINT_MM,
-                                                            (DATUM_Y_PT - y1) * POINT_MM, (DATUM_Y_PT - y0) * POINT_MM])
+    axis.imshow(plt.imread(folder / "section.png"), extent=((x0 - AXIS_X_PT) * POINT_MM, (x1 - AXIS_X_PT) * POINT_MM,
+                                                            (DATUM_Y_PT - y1) * POINT_MM, (DATUM_Y_PT - y0) * POINT_MM))
     z, r = profile()
     for sign in (-1, 1):
         axis.plot(sign * r, z, "o-", color="tab:red", ms=3, lw=1, alpha=0.8)
