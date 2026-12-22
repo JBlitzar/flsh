@@ -21,6 +21,9 @@ from .parts.reflector import ProfileWall, load_profile, trace
 
 PART_KEYS = ("br075", "br062", "hg085", "mirella", "alise70", "adelia70", "adelia110",
              "alise110", "lena", "barbara_s", "barbara_pf", "kclp1858cr", "kclp1859cr")
+# profiles/*.csv cones; the part modules carry their own material
+CONE_MATERIALS = {"br075": "metallized polymer", "br062": "metallized polymer",
+                  "hg085": "metallized polymer"}
 NAMES = {"br075": "Optosource BR07515-C1C", "br062": "Optosource BR06215-C1C",
          "hg085": "Optosource HG08515-C1C", "mirella": "LEDiL MIRELLA-G2-S",
          "alise70": "LEDiL ALISE-70-S", "adelia70": "LEDiL ADELIA-70-S",
@@ -66,8 +69,9 @@ def main():
     rays = optics.sample_rays(args.rays, args.seed, device)
     rows, states = [], {"bare LEDs": (rays, torch.ones_like(rays[0]))}
 
-    def add(name, profile, trace_fn=optics.trace):
-        state, weight, _ = trace_fn(profile, rays)
+    def add(name, profile, trace_fn=optics.trace, reflectance=None):
+        extra = {} if reflectance is None else {"reflectance": reflectance}
+        state, weight, _ = trace_fn(profile, rays, **extra)
         result = optics.metrics(state, weight)
         rows.append((name, result["soft_throw_gain"], result["throw_gain"], result["flux_out"]))
         states[SHORT.get(name, name)] = (state, weight)
@@ -78,24 +82,27 @@ def main():
     for key in PART_KEYS:
         if key == "mirella":
             profile = mirella.MirellaWall(args.base_height, device)
-            trace_fn = mirella.trace
+            trace_fn, reflectance = mirella.trace, mirella.REFLECTANCE
         elif key in ledil.PARTS:
             profile = ledil.wall(key, device=device)
             trace_fn = ledil.trace
+            reflectance = optics.material_reflectance(ledil.PARTS[key]["material"])
         elif key in ledil_image.PARTS:
             profile = ledil_image.wall(key, device=device)
             trace_fn = ledil_image.trace
+            reflectance = optics.material_reflectance(ledil_image.PARTS[key]["material"])
         elif key == "kclp1858cr":
             profile = khatod1858.Khatod1858Wall(args.base_height, device)
-            trace_fn = khatod1858.trace
+            trace_fn, reflectance = khatod1858.trace, khatod1858.REFLECTANCE
         elif key == "kclp1859cr":
             profile = khatod.KhatodWall(args.base_height, device)
-            trace_fn = khatod.trace
+            trace_fn, reflectance = khatod.trace, khatod.REFLECTANCE
         else:
             z, r = load_profile(root / "profiles" / f"{key}.csv")
             profile = ProfileWall(z + args.base_height, r, name=key, device=device)
             trace_fn = trace
-        add(NAMES[key], profile, trace_fn)
+            reflectance = optics.material_reflectance(CONE_MATERIALS[key])
+        add(NAMES[key], profile, trace_fn, reflectance)
 
     folder = root / "output" / "comparison"
     folder.mkdir(parents=True, exist_ok=True)

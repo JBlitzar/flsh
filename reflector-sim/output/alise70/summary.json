@@ -3,6 +3,7 @@
  "rays": 400000,
  "seed": 101,
  "device": "mps",
+ "material": "aluminium",
  "reflectance": 0.85,
  "drawing": "https://www.ledil.com/data/prod/Alise/16903/C16903_C16904_C16905_C16906_ALISE-70_20230113_MechanicalDrawing.pdf",
  "drawing_sha256": "db22923cf7ec34899920e88c7f0bc9972bc938e61622e59699d29f78f77a5576",
@@ -13,7 +14,7 @@
  "assumptions": [
   "drawn lip radius 13.04 mm is the wall's outer edge; a constant-thickness shell keeps the drawn surface normals",
   "smooth revolved surface: molded facets and the Zhaga socket are not modeled",
-  "no clear cover; metallization 85% like the other reflectors"
+  "no clear cover; aluminium wall at 85% reflectance"
  ],
  "nominal": {
   "throw_gain": 21.670843315976377,

@@ -3,6 +3,7 @@
  "rays": 400000,
  "seed": 101,
  "device": "mps",
+ "material": "aluminium",
  "reflectance": 0.85,
  "drawing": "https://www.ledil.com/data/prod/Adelia/16423/16423-ds.pdf",
  "drawing_sha256": "4130ba3024fb10180e81ff83e8d5da8b3b51191366664ff2685d8a745a054f90",
@@ -12,7 +13,7 @@
  "profile_kind": "revolved wall digitized from the rasterized drawing view (12 deg manufacturer FWHM)",
  "assumptions": [
   "cavity boundary = topmost dark pixel per column; scale calibrated on the dimensioned lip diameter and cross-checked against the dimensioned height",
-  "smooth revolved surface; the spun-aluminum finish is modeled as 85% foil"
+  "smooth revolved surface; aluminium wall at 85% reflectance"
  ],
  "nominal": {
   "throw_gain": 3.906283609433429,

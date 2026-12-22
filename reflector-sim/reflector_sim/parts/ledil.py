@@ -37,6 +37,7 @@ PARTS = {
         "sha256": "db22923cf7ec34899920e88c7f0bc9972bc938e61622e59699d29f78f77a5576",
         "wall": 190, "fillet": None, "axis_pt": 197.285, "datum_pt": 282.0,
         "clip_pt": (55, 95, 355, 345), "base_height": 2.6, "aperture_mm": 25.0,
+        "material": "aluminium",
         "base_note": "The drawing puts the LED optical center 2.6 mm below the reflector's lower edge, "
                      "so the lower edge sits 2.6 mm above the emitter plane.",
     },
@@ -48,6 +49,7 @@ PARTS = {
         "sha256": "879f74b81024af76fd5ac539a30480233aeb6285bfe971c0ee1caa968231b15e",
         "wall": 49, "fillet": 53, "axis_pt": 401.445, "datum_pt": 510.54,
         "clip_pt": (270, 360, 540, 560), "base_height": 0.0, "aperture_mm": 19.22,
+        "material": "metallized polymer",
         "base_note": "No PCB datum is dimensioned; the lower edge is taken at PCB level.",
     },
     "barbara_pf": {
@@ -58,6 +60,7 @@ PARTS = {
         "sha256": "01b229fe3edab5426bed5a577c9fa561dffb3319660202ea01034d77d9347b77",
         "wall": 111, "fillet": 113, "axis_pt": 211.98, "datum_pt": 231.44,
         "clip_pt": (70, 70, 335, 280), "base_height": 0.0, "aperture_mm": 22.16,
+        "material": "metallized polymer",
         "base_note": "The feet plane is taken at PCB level; the drawing puts the body's lower edge "
                      "0.66 mm above it.",
     },
@@ -128,7 +131,7 @@ def fwhm_deg(state, weight, bin_deg=0.5):
 
 def measure(part, offset, base_height, rays, device):
     state, weight, _ = trace(wall(part, offset, base_height, device), rays,
-                             reflectance=optics.FOIL_REFLECTANCE)
+                             reflectance=optics.material_reflectance(PARTS[part]["material"]))
     result = optics.metrics(state, weight)
     result["fwhm_deg"] = fwhm_deg(state, weight)
     return {key: float(value) for key, value in result.items()}
@@ -166,18 +169,19 @@ def run(part, rays_count=400_000, device_name="auto"):
     plot_check(part, folder)
     rays = optics.sample_rays(rays_count, 101, device, source="uniform")
     base = spec["base_height"]
-    state, weight, _ = trace(wall(part, 0.0, base, device), rays)
+    reflectance = optics.material_reflectance(spec["material"])
+    state, weight, _ = trace(wall(part, 0.0, base, device), rays, reflectance=reflectance)
     nominal = {**optics.metrics(state, weight), "fwhm_deg": fwhm_deg(state, weight)}
     summary = {
         "part": spec["label"], "rays": rays_count, "seed": 101, "device": str(device),
-        "reflectance": optics.FOIL_REFLECTANCE, "drawing": spec["url"],
+        "material": spec["material"], "reflectance": reflectance, "drawing": spec["url"],
         "drawing_sha256": spec["sha256"], "aperture_mm": spec["aperture_mm"],
         "base_height_mm": base, "base_positioning": spec["base_note"],
         "profile_kind": "revolved 1:1 front-view wall; the drawing has no optical section",
         "assumptions": [f"drawn lip radius {profile(part)[1][0]:.2f} mm is the wall's outer edge; "
                         "a constant-thickness shell keeps the drawn surface normals",
                         "smooth revolved surface: molded facets and the Zhaga socket are not modeled",
-                        "no clear cover; metallization 85% like the other reflectors"],
+                        f"no clear cover; {spec['material']} wall at {reflectance:.0%} reflectance"],
         "nominal": {key: float(value) for key, value in nominal.items()},
         "wall_offset_sweep": {f"{offset:.1f} mm": measure(part, offset, base, rays, device)
                               for offset in OFFSETS_MM if offset < profile(part)[1].min()},

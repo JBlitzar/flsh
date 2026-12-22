@@ -16,7 +16,7 @@ assert torch.allclose(wall.slope(middle), torch.tensor(np.diff(r) / np.diff(z), 
 as_tensors = lambda *columns: tuple(torch.tensor(c, dtype=torch.float32, device=DEVICE) for c in columns)
 rays = as_tensors([0.0, 8.0, 0.0], [0.0, 0.0, 0.0], [0.4, 0.4, 1.2], [0.0, 0.8, 0.9], [0.0, 0.0, 0.0], [1.0, 0.6, 0.436])
 state, weight, _ = mirella.trace(wall, rays)
-assert torch.allclose(weight, torch.tensor([1.0, 0.0, optics.FOIL_REFLECTANCE], device=DEVICE)), weight
+assert torch.allclose(weight, torch.tensor([1.0, 0.0, mirella.REFLECTANCE], device=DEVICE)), weight
 hit_z = float(state[2][2])
 assert wall.lip_height < hit_z < wall.lip_height + wall.depth
 assert abs(float(wall.radius(torch.tensor([hit_z - wall.lip_height], device=DEVICE))) - float(

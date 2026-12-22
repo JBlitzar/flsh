@@ -5,8 +5,10 @@ in PDF points read with PyMuPDF page.get_drawings(). The reflective surface is d
 bands whose boundaries show as horizontal edges across the section. Heights are measured from the base datum
 plane (bottom of the base ring, r 10.35-12.36 mm), from which LEDiL's 22.58 mm overall height is dimensioned;
 the snap feet reach 1.03 mm below it. The Ø17.6 mm bottom lip sits 0.90 mm above the datum over a Ø20.6 mm recess.
-usage: uv run reflector mirella [drawing.pdf]   # re-checks the vertex table, writes output/mirella/profile_check.png
+usage: uv run reflector mirella [drawing.pdf]   # re-checks the vertex table, writes output/mirella/summary.json,
+                                                # profile.csv, profile_check.png and distribution3d.png
 """
+import json
 import sys
 
 import matplotlib
@@ -18,10 +20,14 @@ import numpy as np
 from .. import ROOT
 from ..core import farfield
 from ..core import optics
-from .reflector import ProfileWall, reflective_profile, trace
+from .fetch_datasheets import SHEETS, digest
+from .ledil import fwhm_deg
+from .reflector import ProfileWall, reflective_profile, trace as profile_trace
 
 DRAWING_URL = ("https://www.ledil.com/data/prod/Mirella/15558/"
                "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf")
+MATERIAL = "metallized polymer"  # LEDiL datasheet: "PC metal"
+REFLECTANCE = optics.material_reflectance(MATERIAL)
 DEFAULT_DRAWING = ROOT / "datasheets" / "mirella_mechanical.pdf"
 POINT_MM = 25.4 / 72
 AXIS_X_PT = 921.35
@@ -52,6 +58,10 @@ class MirellaWall(ProfileWall):
         super().__init__(z + base_height, r, name=f"MIRELLA base={base_height:.2f}", device=device)
 
 
+def trace(wall, rays, reflectance=REFLECTANCE, record=False):
+    return profile_trace(wall, rays, reflectance=reflectance, record=record)
+
+
 def outline(wall):
     """board-coordinate (radius, z) of the right half: recess, lip, reflective bands"""
     z, r = profile()
@@ -60,6 +70,8 @@ def outline(wall):
 
 
 def check_drawing(pdf_path):
+    if digest(pdf_path) != SHEETS["mirella_mechanical.pdf"][1]:
+        raise ValueError(f"{pdf_path}: hash changed; recheck the extracted profile")
     import pymupdf as fitz
 
     page = fitz.open(pdf_path)[0]
@@ -94,9 +106,30 @@ def main():
         print(f"z={height:6.3f} mm  r={radius:6.3f} mm")
     print(f"feet {FEET_HEIGHT:.3f} mm below datum, recess radius {RECESS_RADIUS:.3f} mm")
     device = optics.pick_device()
-    state, weight, _ = trace(MirellaWall(0, device), optics.sample_rays(400_000, 101, device))
+    folder = ROOT / "output" / "mirella"
+    folder.mkdir(parents=True, exist_ok=True)
+    rays = optics.sample_rays(400_000, 101, device)
+    wall = MirellaWall(0, device)
+    state, weight, _ = trace(wall, rays)
+    nominal = {**optics.metrics(state, weight), "fwhm_deg": fwhm_deg(state, weight)}
+    summary = {
+        "part": "LEDiL F15558_MIRELLA-G2-S", "rays": 400_000, "seed": 101,
+        "device": str(device), "material": MATERIAL, "reflectance": REFLECTANCE,
+        "drawing": DRAWING_URL, "drawing_sha256": SHEETS["mirella_mechanical.pdf"][1],
+        "aperture_mm": 17.6, "base_height_mm": 0.0, "lip_height_mm": wall.lip_height,
+        "base_positioning": "the drawing datum (base ring bottom) is taken at PCB level; "
+                            "the Ø17.6 mm lip sits 0.90 mm above it",
+        "profile_kind": "revolved section A-A wall; five straight conical bands",
+        "assumptions": ["the recess and snap feet below the lip are not modeled",
+                        f"smooth revolved surface; {MATERIAL} wall at {REFLECTANCE:.0%} reflectance"],
+        "nominal": {key: float(value) for key, value in nominal.items()},
+    }
+    (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    z, r = profile()
+    np.savetxt(folder / "profile.csv", np.column_stack((z, r)), delimiter=",",
+               header="z_board_mm,radius_mm", comments="")
     farfield.plot({"MIRELLA-G2-S": (state, weight)},
-                  ROOT / "output" / "mirella" / "distribution3d.png",
+                  folder / "distribution3d.png",
                   "flsh emitters behind MIRELLA-G2-S, 400k rays")
 
 

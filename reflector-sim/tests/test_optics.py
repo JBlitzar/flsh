@@ -28,6 +28,8 @@ state, weight, moved = reflected(walls.paraboloid(8.0, 1.0, 30.0), 1.0)
 angle = torch.rad2deg(torch.acos(state[5].clamp(max=1)))[moved]
 assert moved.sum() > 5000 and angle.max() < 0.1, angle.max()
 assert torch.allclose(weight[moved], torch.tensor(optics.FOIL_REFLECTANCE, device=DEVICE))
+assert optics.material_reflectance("aluminium") == optics.FOIL_REFLECTANCE
+assert 0 < optics.material_reflectance("metallized polymer") <= 1
 
 state, _, moved = reflected(walls.ellipsoid(75.0, 15.0, 1.0, 30.0), 1.0)
 miss = optics.landing_radius(state)[moved]

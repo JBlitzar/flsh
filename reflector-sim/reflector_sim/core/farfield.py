@@ -83,10 +83,11 @@ def plot(states, path, title):
     height, positions = 0.27, np.arange(len(ranked))
     series_colors = ["#9467bd", "#1f77b4", "#ff7f0e"]  # soft purple, hard blue, ANSI throw orange
 
-    def bar_row(axis, offset, values, label, alpha=None):
+    # offsets place ANSI FL1 (whose axis sits at the top) above the two gain rows
+    def bar_row(axis, offset, values, label, color, alpha=None):
         kwargs = {} if alpha is None else {"alpha": alpha}
         axis.barh(positions + (offset - 1) * height, values, height=height, label=label,
-                  color=series_colors[offset], **kwargs)
+                  color=color, **kwargs)
         span = limit if axis is bars else ansi_limit
         unit = " m" if axis is not bars else ""
         for index, value in enumerate(values):
@@ -95,11 +96,15 @@ def plot(states, path, title):
 
     limit = 1.3 * max(pick(scores[label]) for name, pick in series[:2] for label in ranked)
     for offset, (name, pick) in enumerate(series[:2]):
-        bar_row(bars, offset, [pick(scores[label]) for label in ranked], name)
+        bar_row(bars, offset + 1, [pick(scores[label]) for label in ranked], name,
+                series_colors[offset])
     ansi = bars.twiny()
+    # the twiny axis composites above and its bars would cover the gain labels
+    bars.set_zorder(ansi.get_zorder() + 1)
+    bars.patch.set_visible(False)
     meters = [ansi_throw_meters(scores[label]["throw_gain"]) for label in ranked]
     ansi_limit = 1.3 * max(meters)
-    bar_row(ansi, 2, meters, series[2][0], alpha=1)
+    bar_row(ansi, 0, meters, series[2][0], series_colors[2], alpha=1)
     bars.set_yticks(positions, ranked, fontsize=8)
     bars.invert_yaxis()
     bars.set_xlim(0, limit)

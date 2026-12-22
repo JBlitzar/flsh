@@ -3,6 +3,7 @@
  "rays": 400000,
  "seed": 101,
  "device": "mps",
+ "material": "aluminium",
  "reflectance": 0.85,
  "drawing": "https://www.ledil.com/data/prod/Alise/16899/16899-ds.pdf",
  "drawing_sha256": "1158e4b7e610c676584a447e756b21c1046e2818836188a683514bd96e6a7aab",
@@ -12,7 +13,7 @@
  "profile_kind": "revolved wall digitized from the rasterized drawing view (15 deg manufacturer FWHM)",
  "assumptions": [
   "cavity boundary = topmost dark pixel per column; scale calibrated on the dimensioned lip diameter and cross-checked against the dimensioned height",
-  "smooth revolved surface; the spun-aluminum finish is modeled as 85% foil"
+  "smooth revolved surface; aluminium wall at 85% reflectance"
  ],
  "nominal": {
   "throw_gain": 5.092931112306178,

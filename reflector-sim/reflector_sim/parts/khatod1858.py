@@ -24,6 +24,8 @@ from .fetch_datasheets import SHEETS, digest
 
 DRAWING_URL = "https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf"
 DRAWING_HASH = SHEETS["kclp1858cr.pdf"][1]
+MATERIAL = "metallized polymer"  # test report: "Material = APEC + Reflector Coating"
+REFLECTANCE = optics.material_reflectance(MATERIAL)
 DRAWING_PAGE = 4
 AXIS, TOP, BASE = 142.91, 188.09, 266.0
 MM_PER_POINT = 49.5 / (BASE - TOP)
@@ -65,7 +67,7 @@ class Khatod1858Wall(Assembly):
         self.base_height = base_height
 
 
-def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max_bounces=8):
+def trace(wall, rays, reflectance=REFLECTANCE, record=False, max_bounces=8):
     chunk_size = 16384 if rays[0].device.type == "cpu" else len(rays[0])
     outputs = []
     for chunk in range(0, len(rays[0]), chunk_size):
@@ -146,7 +148,7 @@ def main():
     state, weight, _ = trace(wall, rays)
     summary = {"name": "Khatod KCLP1858CR", "rays": args.rays, "seed": 101,
                "device": str(device), "base_height_mm": args.base_height,
-               "reflectance": optics.FOIL_REFLECTANCE,
+               "material": MATERIAL, "reflectance": REFLECTANCE,
                "drawing": DRAWING_URL, "drawing_sha256": DRAWING_HASH,
                "assumptions": ["revolved left section; support rib omitted",
                                "emitter at the base-bottom plane; light enters through the "

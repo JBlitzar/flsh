@@ -35,7 +35,7 @@ PARTS = {
         "crop_px": (1750, 2920, 3070, 3700),
         "lip_row": 2968, "scan_from_row": 2988,
         "aperture_mm": 98.81, "width_mm": 109.8, "height_mm": 57.9, "min_r_mm": 18.2,
-        "base_height": 0.0, "fwhm_nominal_deg": 14.0,
+        "material": "aluminium", "base_height": 0.0, "fwhm_nominal_deg": 14.0,
         "base_note": "no optical datum is dimensioned (twist-lock adapter mount); "
                      "the wall bottom plane is taken at PCB level",
     },
@@ -48,7 +48,7 @@ PARTS = {
         "crop_px": (1850, 2050, 3250, 2960),
         "lip_row": 2255, "scan_from_row": 2285, "bottom_min_row": 2850,
         "aperture_mm": 62.13, "width_mm": 69.7, "height_mm": 42.8, "min_r_mm": 13.9,
-        "base_height": 0.0, "fwhm_nominal_deg": 12.0,
+        "material": "aluminium", "base_height": 0.0, "fwhm_nominal_deg": 12.0,
         "base_note": "top flange spans 69.7 mm, the aperture inside it is 62.13; "
                      "no optical datum is dimensioned (twist-lock adapter mount); "
                      "the wall bottom plane is taken at PCB level",
@@ -62,7 +62,7 @@ PARTS = {
         "crop_px": (2900, 1500, 4800, 2900),
         "lip_row": 1598, "scan_from_row": 1665,
         "aperture_mm": 94.43, "width_mm": 111.0, "min_r_mm": 17.8,
-        "base_height": 0.0, "fwhm_nominal_deg": 12.0,
+        "material": "metallized polymer", "base_height": 0.0, "fwhm_nominal_deg": 12.0,
         "base_note": "metallized PC; no optical datum is dimensioned (screw base); "
                      "the wall bottom plane is taken at PCB level",
     },
@@ -75,7 +75,7 @@ PARTS = {
         "crop_px": (3350, 2150, 4700, 3060),
         "lip_row": 2219, "scan_from_row": 2260, "mask_rows": [(2890, 2905)],
         "aperture_mm": 95.7, "width_mm": 110.0, "min_r_mm": 14.0,
-        "base_height": 2.6, "fwhm_nominal_deg": 15.0,
+        "material": "aluminium", "base_height": 2.6, "fwhm_nominal_deg": 15.0,
         "base_note": "the 5:3 section detail puts the optimal LES plane 2.6 mm below the wall "
                      "bottom (as ALISE-70); the wall spans 95.7 mm at its top edge inside the "
                      "110 mm flange",
@@ -221,18 +221,19 @@ def run(part, rays_count=400_000, device_name="auto"):
     plot_check(part, folder)
     rays = optics.sample_rays(rays_count, 101, device, source="uniform")
     base = spec["base_height"]
-    state, weight, _ = trace(wall(part, 0.0, base, device), rays)
+    reflectance = optics.material_reflectance(spec["material"])
+    state, weight, _ = trace(wall(part, 0.0, base, device), rays, reflectance=reflectance)
     nominal = {**optics.metrics(state, weight), "fwhm_deg": fwhm_deg(state, weight)}
     summary = {
         "part": spec["label"], "rays": rays_count, "seed": 101, "device": str(device),
-        "reflectance": optics.FOIL_REFLECTANCE, "drawing": spec["url"],
+        "material": spec["material"], "reflectance": reflectance, "drawing": spec["url"],
         "drawing_sha256": spec["sha256"], "aperture_mm": spec["aperture_mm"],
         "base_height_mm": base, "base_positioning": spec["base_note"],
         "profile_kind": f"revolved wall digitized from the rasterized drawing view "
                         f"({spec['fwhm_nominal_deg']:g} deg manufacturer FWHM)",
         "assumptions": ["cavity boundary = topmost dark pixel per column; scale calibrated on the "
                         "dimensioned lip diameter and cross-checked against the dimensioned height",
-                        "smooth revolved surface; the spun-aluminum finish is modeled as 85% foil"],
+                        f"smooth revolved surface; {spec['material']} wall at {reflectance:.0%} reflectance"],
         "nominal": {key: float(value) for key, value in nominal.items()},
         "wall_offset_sweep": {f"{offset:.1f} mm": {k: float(v) for k, v in _measure(part, offset, base, rays, device).items()}
                               for offset in OFFSETS_MM if offset < profile(part)[1].min()},
@@ -250,7 +251,7 @@ def run(part, rays_count=400_000, device_name="auto"):
 
 def _measure(part, offset, base_height, rays, device):
     state, weight, _ = trace(wall(part, offset, base_height, device), rays,
-                             reflectance=optics.FOIL_REFLECTANCE)
+                             reflectance=optics.material_reflectance(PARTS[part]["material"]))
     result = optics.metrics(state, weight)
     result["fwhm_deg"] = fwhm_deg(state, weight)
     return result

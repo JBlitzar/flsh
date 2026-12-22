@@ -4,7 +4,8 @@ Each LED is an R1.8 mm dome centered 0.35 mm above the board, emitting with the 
 Default source "uniform": each dome has uniform luminance, so from any direction it looks like an evenly lit disc
 (rays start on the disc perpendicular to their direction, pushed onto the dome surface). Source "hbot" reproduces
 h-bot's model: uniform points on the dome surface, which makes the rim unphysically bright when seen from above.
-Foil reflects 85%, light sent back toward the board is lost, at most 4 bounces.
+Wall reflectance depends on the finish (see MATERIAL_REFLECTANCE), light sent back toward the board is lost,
+at most 4 bounces.
 Coordinates: mm, z = 0 is the board top, the wall is r = R(z, phi) for 0 <= z <= depth.
 """
 import json
@@ -19,6 +20,11 @@ from . import fast_hit
 DOME_RADIUS = 1.8
 DOME_CENTER_HEIGHT = 0.35
 FOIL_REFLECTANCE = 0.85
+# Total visible reflectance by wall finish. The manufacturers' coating notes separate the parts:
+# LEDiL "Aluminium metal, Anodized/gloss" and hand-formed aluminium foil lose more light to the
+# oxide layer; vacuum metallizations under a protective coat (LEDiL HMDS/lacquer, Khatod
+# "APEC + Reflector Coating", Optosource metallized PC) reflect a few percent more.
+MATERIAL_REFLECTANCE = {"aluminium": 0.85, "metallized polymer": 0.88}
 MAX_BOUNCES = 4
 PITCH = 5.0
 LED_XY = np.array([(i * PITCH, j * PITCH) for j in (-1, 0, 1) for i in (-1, 0, 1)])
@@ -31,6 +37,10 @@ _theta = np.linspace(0, np.pi / 2, 4001)
 _intensity = np.interp(_theta, PATTERN_ANGLE, PATTERN_INTENSITY)
 FLUX_PER_PEAK = np.trapezoid(_intensity * 2 * np.pi * np.sin(_theta), _theta)
 _PATTERN_CDF = np.cumsum(_intensity * np.sin(_theta))
+
+
+def material_reflectance(material):
+    return MATERIAL_REFLECTANCE[material]
 
 
 def pick_device(name="auto"):

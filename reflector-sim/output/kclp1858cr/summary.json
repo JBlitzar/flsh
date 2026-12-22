@@ -4,7 +4,8 @@
  "seed": 101,
  "device": "mps",
  "base_height_mm": 0,
- "reflectance": 0.85,
+ "material": "metallized polymer",
+ "reflectance": 0.88,
  "drawing": "https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf",
  "drawing_sha256": "b601f221572a30e2efa433311a7e8dffcef3a7269f5f8910de015676f4087d4e",
  "assumptions": [
@@ -12,11 +13,11 @@
   "emitter at the base-bottom plane; light enters through the \u00d816.93 base hole only (r > 8.47 mm is absorbed by the base)",
   "secondary backside and edges absorb; no optional cover"
  ],
- "throw_gain": 9.521574273639585,
- "soft_throw_gain": 8.725137710571289,
- "flux_within_5deg": 0.05392662109375,
- "flux_within_10deg": 0.1909302734375,
- "spot_fraction": 0.067633505859375,
- "soft_spot_fraction": 0.06818681955337524,
- "flux_out": 0.673853359375
+ "throw_gain": 9.823487933427197,
+ "soft_throw_gain": 8.999815940856934,
+ "flux_within_5deg": 0.055601298828125,
+ "flux_within_10deg": 0.1968233984375,
+ "spot_fraction": 0.0694547998046875,
+ "soft_spot_fraction": 0.07002297043800354,
+ "flux_out": 0.6899846875
 }

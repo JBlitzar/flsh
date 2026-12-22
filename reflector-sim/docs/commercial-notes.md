@@ -1,12 +1,12 @@
 # Commercial-reflector modeling notes
 
-Details and caveats behind the traced commercial rows in the README table. All traces use 85% reflectance, no cover Fresnel loss, and assume the section shown in the drawing is the optical surface. Profiles are digitized from the drawings (see `profiles/README.md`); the PDFs are gitignored, and `reflector fetch-datasheets` downloads and hash-checks them.
+Details and caveats behind the traced commercial rows in the README table. Wall reflectance follows the manufacturer's coating note (`MATERIAL_REFLECTANCE` in `core/optics.py`): 0.85 for aluminium (anodized or gloss) and 0.88 for metallized polymer (vacuum-metallized PC, Khatod's coated APEC). No cover Fresnel loss is modeled, and the section shown in the drawing is assumed to be the optical surface. The published efficiency of these parts (LEDiL 73-93%, mostly 85-92%) is consistent with that reflectance range. Profiles are digitized from the drawings (see `profiles/README.md`); the PDFs are gitignored, and `reflector fetch-datasheets` downloads and hash-checks them.
 
 ## KCLP1859CR: two walls
 
 This is the 61.85 mm CR assembly, not the 63.6 mm CRVR. `parts/khatod.py` extracts the primary and suspended secondary from section B-B of the CR drawing. It revolves the unobstructed left-side curves, including the primary's shoulder and neck. The secondary starts 16 mm above the mounting base, so rays can pass underneath it to the primary; it is not an entrance aperture.
 
-`parts/assembly.py` chooses the nearest intersection across all finite surfaces at every bounce, including reflections back toward the PCB. The primary and secondary optical faces reflect 85%; the secondary has finite thickness with absorbing back and end edges. Reflecting its backside instead leaves throw unchanged but raises modeled flux to 0.784. Support ribs and the optional cover are omitted, so this is an axisymmetric approximation, not a full CAD trace.
+`parts/assembly.py` chooses the nearest intersection across all finite surfaces at every bounce, including reflections back toward the PCB. The primary and secondary optical faces reflect 88% (coated APEC); the secondary has finite thickness with absorbing back and end edges. Reflecting its backside instead leaves throw unchanged but raises modeled flux to 0.818. Support ribs and the optional cover are omitted, so this is an axisymmetric approximation, not a full CAD trace.
 
 ```bash
 uv run reflector khatod
@@ -20,7 +20,7 @@ The ALISE and BARBARA mechanical drawings publish no optical section, but each d
 
 Placement comes from the drawings: the ALISE lower edge sits 2.6 mm above the emitter plane, the BARBARA-S lower edge is taken at PCB level because no PCB datum is dimensioned, and the BARBARA-S-PF body sits 0.66 mm above its feet plane. Table values use those defaults.
 
-Two approximations bound the results. Treating the drawn line as the wall's outer edge and adding 1 mm of wall thickness gives 16.11 / 5.60 / 6.26 soft throw for ALISE / BARBARA-S / BARBARA-S-PF; adding 2 mm gives 13.96 / 4.93 / 5.87. Lifting the reflector 1 mm off the drawing datum gives 15.94 / 5.83 / 6.51. Modeled FWHM is 11.7 / 23.8 / 25.9 deg against the manufacturers' 15 (18 measured) / 18 / 15 deg, so the beam widths agree in magnitude but not closely: the model emits from nine domes rather than one COB, and a smooth revolved wall cannot reproduce molded facets. Treat the BARBARA numbers as a smooth-wall baseline rather than the measured performance.
+Two approximations bound the results. Treating the drawn line as the wall's outer edge and adding 1 mm of wall thickness gives 16.11 / 5.77 / 6.44 soft throw for ALISE / BARBARA-S / BARBARA-S-PF; adding 2 mm gives 13.96 / 5.07 / 6.04. Lifting the reflector 1 mm off the drawing datum gives 15.94 / 6.00 / 6.71. Modeled FWHM is 11.7 / 23.3 / 25.1 deg against the manufacturers' 15 (18 measured) / 18 / 15 deg, so the beam widths agree in magnitude but not closely: the model emits from nine domes rather than one COB, and a smooth revolved wall cannot reproduce molded facets. Treat the BARBARA numbers as a smooth-wall baseline rather than the measured performance.
 
 ```bash
 uv run reflector ledil            # all parts
@@ -52,7 +52,7 @@ Outputs are in `output/<part>/`: `summary.json`, `profile.csv`, `distribution3d.
 
 ## MIRELLA-G2-S
 
-`uv run reflector mirella [drawing.pdf]` re-checks the extracted profile against the mechanical drawing and writes `output/mirella/profile_check.png` plus a MIRELLA-only `distribution3d.png`; without a PDF path it reads `/tmp/mirella/mech2.pdf`. The comparison against the optimized walls lives in `compare_reflectors.py` (`uv run reflector compare`), which traces MIRELLA with the other commercial parts.
+`uv run reflector mirella [drawing.pdf]` re-checks the extracted profile against the mechanical drawing and writes `output/mirella/summary.json`, `profile.csv`, `profile_check.png` and a MIRELLA-only `distribution3d.png`; without a PDF path it reads `datasheets/mirella_mechanical.pdf`. The comparison against the optimized walls lives in `compare_reflectors.py` (`uv run reflector compare`), which traces MIRELLA with the other commercial parts.
 
 ## Commercial parts table
 
@@ -71,7 +71,7 @@ Dimensions are from the drawings; beam angles are the manufacturers' FWHM figure
 | Khatod | KCLP1858MEVR | 72 x 58.15 | 18.64 | 30 deg | metallized PC | Khatod |
 | Khatod | KCLP1859CRVR | 109.8 x 63.6 | 49.37 | 12 deg | metallized PC | Khatod |
 | Khatod | KCLP1859CR | 109.8 x 61.85 | 26.5 primary neck; 51.0 secondary inlet | 12 deg | coated APEC | [Khatod](https://www.khatod.com/en/product/kclp1859cr/) |
-| Khatod | KCLP1858CR | 72 x 49.5 | 16.93 base hole | 12-24 deg | metallized PC | [Khatod test report](https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf) |
+| Khatod | KCLP1858CR | 72 x 49.5 | 16.93 base hole | 12-24 deg | APEC + reflector coating | [Khatod test report](https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf) |
 | LEDiL | C16423_ADELIA-70-S | 69.7 x 42.8 | 27.71 | 8-24 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Adelia/16423/16423-ds.pdf) |
 | LEDiL | C18319_ADELIA-110-S | 109.8 x 57.9 | 36.4 | 8-24 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Adelia/18319/18319-ds.pdf) |
 | LEDiL | C16899_ALISE-110-S | 110 x 64 | 28 | 15-33 deg variants | anodized aluminium | [LEDiL datasheet](https://www.ledil.com/data/prod/Alise/16899/16899-ds.pdf) |
@@ -86,6 +86,7 @@ Wider 70-82 mm parts exist (BARBARA-G2-WW, LENINA-XW, ANGELINA-XW) whose 40-87 d
 Regenerate the table check after a model change:
 
 ```bash
-uv run reflector throw --aperture-sweep 40,60,80
+uv run reflector throw --aperture-sweep 40,60,70,80
+uv run reflector parts
 uv run reflector compare
 ```

@@ -19,6 +19,8 @@ from .fetch_datasheets import SHEETS, digest
 
 DRAWING_URL = "https://www.khatod.com/downloads/documents/kclp1859cr_technical_datail.pdf"
 DRAWING_HASH = SHEETS["kclp1859cr.pdf"][1]
+MATERIAL = "metallized polymer"
+REFLECTANCE = optics.material_reflectance(MATERIAL)
 AXIS = 174.168
 TOP, BASE = 168.131, 229.386
 MM_PER_POINT = 61.85 / (BASE - TOP)
@@ -57,7 +59,7 @@ class KhatodWall(Assembly):
         self.base_height = base_height
 
 
-def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max_bounces=8):
+def trace(wall, rays, reflectance=REFLECTANCE, record=False, max_bounces=8):
     # small chunks only on CPU: on GPU they leave the device idle between launches
     chunk_size = 16384 if rays[0].device.type == "cpu" else len(rays[0])
     outputs = []
@@ -135,10 +137,10 @@ def main():
     back_state, back_weight, _ = trace(reflective, rays)
     summary = {"name": "Khatod KCLP1859CR", "rays": args.rays, "seed": 101,
                "device": str(device), "base_height_mm": args.base_height,
-               "reflectance": optics.FOIL_REFLECTANCE, "subdivisions": args.subdivisions,
+               "material": MATERIAL, "reflectance": REFLECTANCE, "subdivisions": args.subdivisions,
                "drawing": DRAWING_URL, "drawing_sha256": DRAWING_HASH,
                "assumptions": ["revolved left section; support ribs omitted",
-                               "primary includes neck and shoulder at 85% reflectance",
+                               f"primary includes neck and shoulder at {REFLECTANCE:.0%} wall reflectance",
                                "secondary backside and end edges absorb; no optional cover"],
                "reflective_secondary_back": optics.metrics(back_state, back_weight),
                **optics.metrics(state, weight)}

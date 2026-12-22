@@ -62,6 +62,13 @@ def trace(profile, **kwargs):
     _run(reflector, profile, **kwargs)
 
 
+def parts():
+    """Refresh every commercial part output (summaries, figures, profile checks)."""
+    from .parts import khatod, khatod1858, ledil, ledil_image, mirella
+    for module in (ledil, ledil_image, mirella, khatod, khatod1858):
+        _run(module)
+
+
 def khatod(**kwargs):
     """Trace the KCLP1859CR two-wall assembly from its drawing."""
     from .parts import khatod
@@ -116,6 +123,7 @@ def main():
         "mesh": mesh,
         "plots": plots,
         "compare": compare,
+        "parts": parts,
         "trace": trace,
         "khatod": khatod,
         "khatod1858": khatod1858,
