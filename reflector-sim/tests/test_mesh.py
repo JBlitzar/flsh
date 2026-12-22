@@ -5,8 +5,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import mesh
-import walls
+from reflector_sim import mesh
+from reflector_sim.core import walls
 
 DEVICE = torch.device("cpu")
 depth, radius, thickness = 20.0, 20.0, 1.5

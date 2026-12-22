@@ -2,8 +2,8 @@
 import numpy as np
 import torch
 
-import mirella
-import optics
+from reflector_sim.parts import mirella
+from reflector_sim.core import optics
 
 DEVICE = optics.pick_device()
 wall = mirella.MirellaWall(0.5, DEVICE)

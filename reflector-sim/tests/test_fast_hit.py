@@ -4,9 +4,9 @@ import time
 import numpy as np
 import torch
 
-import fast_hit
-import optics
-import walls
+from reflector_sim.core import fast_hit
+from reflector_sim.core import optics
+from reflector_sim.core import walls
 
 device = torch.device("mps")
 rng = np.random.default_rng(0)

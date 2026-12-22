@@ -7,7 +7,7 @@ rebuilds the wall, and writes these files next to it:
     distribution3d.png  far-field map, bare LEDs vs optimized, plus radial profile (fresh rays)
     degree_sweep3d.png  only if output/<goal>/degree_*/summary.json exist
 
-usage: uv run --script plots3d.py throw|spot [--degree 6] [--rays 400000] [--device auto]
+usage: uv run reflector plots throw|spot [--degree 6] [--rays 400000] [--device auto]
 """
 import argparse
 import json
@@ -24,8 +24,8 @@ from matplotlib.colors import Normalize
 from matplotlib.patches import Circle
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 
-import optics
-import walls
+from . import optics
+from . import walls
 
 COLORS = {"bare": "0.6", "optimized": "tab:red"}
 VIEW_LIMIT = 40.0  # mm, minimum horizontal extent of the 3D ray plots; larger walls widen it
@@ -258,7 +258,7 @@ def main():
     args = parser.parse_args()
 
     device = optics.pick_device(args.device)
-    goal_folder = Path(__file__).parent / "output" / args.goal
+    goal_folder = Path(__file__).resolve().parents[2] / "output" / args.goal
     folder = goal_folder / f"degree_{args.degree}" if args.degree is not None else goal_folder
     summary = json.loads((folder / "summary.json").read_text())
     if "middle_coefficients" not in summary:

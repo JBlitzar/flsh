@@ -5,7 +5,7 @@ in PDF points read with PyMuPDF page.get_drawings(). The reflective surface is d
 bands whose boundaries show as horizontal edges across the section. Heights are measured from the base datum
 plane (bottom of the base ring, r 10.35-12.36 mm), from which LEDiL's 22.58 mm overall height is dimensioned;
 the snap feet reach 1.03 mm below it. The Ø17.6 mm bottom lip sits 0.90 mm above the datum over a Ø20.6 mm recess.
-usage: uv run --script mirella.py [drawing.pdf]   # re-checks the vertex table, writes output/mirella/profile_check.png
+usage: uv run reflector mirella [drawing.pdf]   # re-checks the vertex table, writes output/mirella/profile_check.png
 """
 import sys
 from pathlib import Path
@@ -16,9 +16,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-import farfield
-import optics
-from reflector import ProfileWall, reflective_profile, trace
+from ..core import farfield
+from ..core import optics
+from .reflector import ProfileWall, reflective_profile, trace
 
 DRAWING_URL = ("https://www.ledil.com/data/prod/Mirella/15558/"
                "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf")
@@ -70,7 +70,7 @@ def check_drawing(pdf_path):
             print(f"band {a} -> {b}: {'one straight line' if len(matches) == 1 else f'{len(matches)} matches'}")
     x0, y0, x1, y1 = SECTION_BOX_PT
     pixmap = page.get_pixmap(clip=fitz.Rect(*SECTION_BOX_PT), dpi=600)
-    folder = Path(__file__).parent / "output" / "mirella"
+    folder = Path(__file__).resolve().parents[2] / "output" / "mirella"
     folder.mkdir(parents=True, exist_ok=True)
     pixmap.save(folder / "section.png")
     figure, axis = plt.subplots(figsize=(9, 5))
@@ -87,7 +87,7 @@ def check_drawing(pdf_path):
     print(f"wrote {folder / 'profile_check.png'}")
 
 
-if __name__ == "__main__":
+def main():
     check_drawing(sys.argv[1] if len(sys.argv) > 1 else "/tmp/mirella/mech2.pdf")
     for height, radius in zip(*profile()):
         print(f"z={height:6.3f} mm  r={radius:6.3f} mm")
@@ -95,5 +95,9 @@ if __name__ == "__main__":
     device = optics.pick_device()
     state, weight, _ = trace(MirellaWall(0, device), optics.sample_rays(400_000, 101, device))
     farfield.plot({"MIRELLA-G2-S": (state, weight)},
-                  Path(__file__).parent / "output" / "mirella" / "distribution3d.png",
+                  Path(__file__).resolve().parents[2] / "output" / "mirella" / "distribution3d.png",
                   "flsh emitters behind MIRELLA-G2-S, 400k rays")
+
+
+if __name__ == "__main__":
+    main()

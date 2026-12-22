@@ -4,8 +4,8 @@ import math
 import numpy as np
 import torch
 
-import optics
-import walls
+from reflector_sim.core import optics
+from reflector_sim.core import walls
 
 DEVICE = optics.pick_device()
 

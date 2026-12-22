@@ -2,8 +2,8 @@
 import numpy as np
 import torch
 
-import optics
-from walls import wall_from_parameters
+from . import optics
+from .walls import wall_from_parameters
 
 SOFT_SCORE = {"throw": optics.soft_throw_gain, "spot": optics.soft_spot_fraction}
 

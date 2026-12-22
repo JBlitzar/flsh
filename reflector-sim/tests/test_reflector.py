@@ -4,7 +4,7 @@ from pathlib import Path
 
 import torch
 
-from reflector import ProfileWall, load_profile
+from reflector_sim.parts.reflector import ProfileWall, load_profile
 
 wall = ProfileWall([0.0, 10.0], [10.0, 20.0], device="cpu")
 assert wall.lip_height == 0.0 and wall.depth == 10.0

@@ -4,7 +4,7 @@ Reads output/<goal>/summary.json (written by optimize.py) and writes output/<goa
 solid whose inner face is the simulated reflective surface and whose back is that surface offset
 along its normal by --thickness. The mesh starts at board level (z = 0) and has no mounting flange.
 
-usage: uv run --script mesh.py throw|spot|both [--thickness 1.5] [--rows 128] [--segments 192]
+usage: uv run reflector mesh throw|spot|both [--thickness 1.5] [--rows 128] [--segments 192]
 """
 import argparse
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import plots3d
+from .core import plots3d
 
 
 def surface_points(wall, rows, segments, device):
@@ -116,7 +116,7 @@ def main():
     args = parser.parse_args()
     goals = ("throw", "spot") if args.goal == "both" else (args.goal,)
     for goal in goals:
-        mesh_goal(goal, Path(__file__).parent / "output", args.thickness, args.rows, args.segments)
+        mesh_goal(goal, Path(__file__).resolve().parents[1] / "output", args.thickness, args.rows, args.segments)
 
 
 if __name__ == "__main__":

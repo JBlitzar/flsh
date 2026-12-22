@@ -6,7 +6,7 @@ same surface normals as that line, so the reflected directions are the drawn one
 thickness only shifts where rays land. The profile is anchored to the dimensioned aperture at the lip,
 and the summary sweeps a radial wall offset to bracket the remaining uncertainty.
 
-usage: uv run --script ledil.py [part ...]   # writes output/<part>/profile_check.png, profile.csv, summary.json
+usage: uv run reflector ledil [part ...]   # writes output/<part>/profile_check.png, profile.csv, summary.json
 """
 import hashlib
 import io
@@ -22,11 +22,11 @@ import numpy as np
 import pymupdf as fitz
 import torch
 
-import farfield
-import optics
-import reflector
+from ..core import farfield
+from ..core import optics
+from . import reflector
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[2]
 POINT_MM = 25.4 / 72
 PARTS = {
     "alise70": {

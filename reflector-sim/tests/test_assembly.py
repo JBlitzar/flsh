@@ -4,8 +4,8 @@ import math
 import numpy as np
 import torch
 
-from assembly import Assembly, trace
-from khatod import KhatodWall, profiles
+from reflector_sim.parts.assembly import Assembly, trace
+from reflector_sim.parts.khatod import KhatodWall, profiles
 
 
 def ray(origin, direction):

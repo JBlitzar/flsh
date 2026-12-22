@@ -12,11 +12,11 @@ import numpy as np
 import pymupdf
 import torch
 
-import farfield
-import optics
-from assembly import Assembly, trace as trace_assembly
+from ..core import farfield
+from ..core import optics
+from .assembly import Assembly, trace as trace_assembly
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parents[2]
 DRAWING_URL = "https://www.khatod.com/downloads/documents/kclp1859cr_technical_datail.pdf"
 DRAWING_HASH = "7a4f5d0cc16a356898f6749c5a7caf3a2561aaacac87f4a57908fd29f0e41c7d"
 AXIS = 174.168

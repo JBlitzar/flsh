@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-import optics
+from . import optics
 
 HALF_DEG, BINS, TARGET_DEG = 30.0, 60, optics.THROW_CONE_DEG
 

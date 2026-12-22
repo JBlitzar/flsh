@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import optics
+from ..core import optics
 
 
 class ProfileWall:
@@ -115,7 +115,7 @@ def main():
     print(json.dumps(result, indent=1))
     import farfield
 
-    folder = Path(__file__).parent / "output" / Path(args.profile).stem
+    folder = Path(__file__).resolve().parents[2] / "output" / Path(args.profile).stem
     folder.mkdir(parents=True, exist_ok=True)
     farfield.plot({wall.name: (state, weight)}, folder / "distribution3d.png", wall.name)
 

@@ -1,9 +1,9 @@
 """3D Monte Carlo raytracer and polynomial optimizer for the flsh LED board.
 
 Usage:
-    uv run --script optimize.py throw --max-aperture 80 --rays 200000
-    uv run --script optimize.py spot --max-aperture 80 --rays 200000
-    uv run --script optimize.py --sweep --max-aperture 80
+    uv run reflector throw --max-aperture 80 --rays 200000
+    uv run reflector spot --max-aperture 80 --rays 200000
+    uv run reflector optimize --sweep --max-aperture 80
 
 Depth is an optimizer variable: it is bounded by the deepest exact conic that fits the aperture.
 """
@@ -18,9 +18,9 @@ import numpy as np
 import torch
 from scipy.optimize import minimize
 
-import optics
-import walls
-import objective
+from .core import optics
+from .core import walls
+from .core import objective
 
 EVALUATIONS_PER_SCORE = 1  # number of full ray sets to evaluate per objective call during optimization
 
@@ -241,7 +241,7 @@ def main():
             print(f"\n=== Sweeping max aperture {aperture:g} mm (goal: {args.goal}) ===")
             full_params, metadata = run(args.goal, args.degree, args.budget, aperture, args.rays,
                                         device, args.freeform)
-            folder = Path(__file__).parent / "output" / args.goal / f"aperture_{aperture:g}"
+            folder = Path(__file__).resolve().parents[1] / "output" / args.goal / f"aperture_{aperture:g}"
             report_run(args.goal, full_params, metadata, folder, args.rays, device, args.freeform,
                        plots=False)
             print(json.dumps({key: metadata[key] for key in
@@ -259,7 +259,7 @@ def main():
                 full_params, metadata = opt_result if isinstance(opt_result, tuple) else (None, opt_result)
 
                 # Write summary
-                out_dir = Path(__file__).parent / "output" / args.goal
+                out_dir = Path(__file__).resolve().parents[1] / "output" / args.goal
                 out_dir.mkdir(parents=True, exist_ok=True)
                 deg_dir = out_dir / f"degree_{degree}"
                 deg_dir.mkdir(exist_ok=True)
@@ -273,7 +273,7 @@ def main():
 
     full_params, metadata = run(args.goal, args.degree, args.budget, args.max_aperture, args.rays, device, args.freeform)
 
-    out_dir = Path(__file__).parent / "output" / args.goal
+    out_dir = Path(__file__).resolve().parents[1] / "output" / args.goal
     validation = report_run(args.goal, full_params, metadata, out_dir, args.rays, device, args.freeform)
 
     summary = {k: metadata[k] for k in (

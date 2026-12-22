@@ -5,8 +5,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-import farfield
-import optics
+from reflector_sim.core import farfield
+from reflector_sim.core import optics
 
 device = optics.pick_device()
 rays = optics.sample_rays(4096, 101, device)

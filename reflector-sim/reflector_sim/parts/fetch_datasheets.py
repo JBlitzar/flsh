@@ -1,7 +1,7 @@
 """Download the manufacturer drawings used by the commercial-reflector comparison.
 
 PDFs are deliberately not committed; they land in the gitignored datasheets/ folder.
-Run `uv run --script fetch_datasheets.py` to download missing files and verify the
+Run `uv run reflector fetch-datasheets` to download missing files and verify the
 rest, or add --check to verify only.
 """
 import argparse
@@ -65,7 +65,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify existing files without downloading")
     parser.add_argument("--force", action="store_true", help="re-download even when the hash matches")
-    parser.add_argument("--dest", type=Path, default=Path(__file__).parent / "datasheets")
+    parser.add_argument("--dest", type=Path, default=Path(__file__).resolve().parents[2] / "datasheets")
     args = parser.parse_args()
 
     args.dest.mkdir(parents=True, exist_ok=True)

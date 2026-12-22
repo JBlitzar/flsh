@@ -1,8 +1,8 @@
 """checks the LEDiL wall extraction against the dimensioned drawing and a short trace"""
 import numpy as np
 
-import ledil
-import optics
+from reflector_sim.parts import ledil
+from reflector_sim.core import optics
 
 EXPECTED = {
     "alise70": {"lip": (13.04, 2.6), "rim": (31.97, 43.2), "aperture": 25.0},

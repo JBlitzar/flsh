@@ -1,7 +1,7 @@
 """Exact ray intersections with separate, finite revolved polyline surfaces."""
 import torch
 
-import optics
+from ..core import optics
 
 
 class Assembly:

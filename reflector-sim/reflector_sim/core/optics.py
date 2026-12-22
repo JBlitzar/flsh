@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import fast_hit
+from . import fast_hit
 
 DOME_RADIUS = 1.8
 DOME_CENTER_HEIGHT = 0.35
@@ -24,7 +24,7 @@ PITCH = 5.0
 LED_XY = np.array([(i * PITCH, j * PITCH) for j in (-1, 0, 1) for i in (-1, 0, 1)])
 THROW_CONE_DEG = 1.5
 SPOT_DISTANCE, SPOT_RADIUS = 75.0, 10.0
-_pattern = json.loads((Path(__file__).parent / "datasheet" / "radiation_pattern.json").read_text())
+_pattern = json.loads((Path(__file__).resolve().parents[2] / "datasheet" / "radiation_pattern.json").read_text())
 PATTERN_ANGLE = np.radians(_pattern["angle_deg"])
 PATTERN_INTENSITY = np.array(_pattern["relative_intensity"])
 _theta = np.linspace(0, np.pi / 2, 4001)

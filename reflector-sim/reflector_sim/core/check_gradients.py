@@ -4,9 +4,9 @@ import time
 
 import numpy as np
 
-import optics
-from objective import value_and_gradient
-from walls import fit_bernstein, starting_profiles
+from . import optics
+from .objective import value_and_gradient
+from .walls import fit_bernstein, starting_profiles
 
 DEGREE, STEP, RAYS = 6, 0.05, int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
 device = optics.pick_device()

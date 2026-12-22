@@ -10,13 +10,13 @@ from pathlib import Path
 
 import torch
 
-import farfield
-import khatod
-import ledil
-import mirella
-import optics
-import walls
-from reflector import ProfileWall, load_profile, trace
+from .core import farfield
+from .parts import khatod
+from .parts import ledil
+from .parts import mirella
+from .core import optics
+from .core import walls
+from .parts.reflector import ProfileWall, load_profile, trace
 
 EXPECTED = {
     "br075": (18.39, 20.45, 0.878),
@@ -58,11 +58,11 @@ def main():
     args = parser.parse_args()
 
     device = optics.pick_device(args.device)
-    root = Path(__file__).parent
+    root = Path(__file__).resolve().parents[1]
     runs = sorted((root / "output" / "throw").glob("aperture_*"),
                   key=lambda path: float(path.name.split("_")[1]))
     if not runs:
-        print("run `uv run --script optimize.py throw --aperture-sweep 40,60,80` first",
+        print("run `uv run reflector throw --aperture-sweep 40,60,80` first",
               file=sys.stderr)
         return 1
     rays = optics.sample_rays(args.rays, args.seed, device)

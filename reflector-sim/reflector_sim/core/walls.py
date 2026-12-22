@@ -4,7 +4,7 @@ import math
 import numpy as np
 import torch
 
-from optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
+from .optics import DOME_CENTER_HEIGHT, DOME_RADIUS, PITCH, SPOT_DISTANCE, SPOT_RADIUS
 
 MIN_RADIUS = 7.5  # 15 mm minimum opening diameter; clears the outer package corners (~7 mm radius)
 

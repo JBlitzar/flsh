@@ -4,8 +4,8 @@ import time
 
 import torch
 
-import optics
-import walls
+from . import optics
+from . import walls
 
 RAY_COUNT = int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
 PROFILE = [12.5, 14.0, 17.0, 20.0, 23.0, 26.0, 30.0]

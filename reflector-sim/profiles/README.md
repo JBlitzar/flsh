@@ -11,7 +11,7 @@ Revolved `r(z)` sections for commercial COB reflectors, used by `reflector.py` a
 The PDFs are not committed. Fetch them into the gitignored `datasheets/` folder:
 
 ```bash
-uv run --script fetch_datasheets.py
+uv run reflector fetch-datasheets
 ```
 
 The script verifies SHA-256 hashes, so an upstream drawing change is reported instead of silently changing the comparison.
@@ -19,8 +19,8 @@ The script verifies SHA-256 hashes, so an upstream drawing change is reported in
 Regenerate the commercial table and check it against `README.md`:
 
 ```bash
-uv run --script optimize.py throw --aperture-sweep 40,60,80
-uv run --script compare_reflectors.py --check
+uv run reflector throw --aperture-sweep 40,60,80
+uv run reflector compare --check
 ```
 
 Limits:
