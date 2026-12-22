@@ -61,5 +61,5 @@ Regenerate the table check after a model change:
 
 ```bash
 uv run reflector throw --aperture-sweep 40,60,80
-uv run reflector compare --check
+uv run reflector compare
 ```

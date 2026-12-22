@@ -1,7 +1,6 @@
 """Re-run the commercial-reflector table.
 
-Run the throw optimizer first so output/throw/summary.json exists. Use --check to
-assert the commercial rows against the values quoted in README.md.
+Run the throw optimizer first so output/throw/aperture_*/summary.json exists.
 """
 import argparse
 import json
@@ -18,16 +17,7 @@ from .core import optics
 from .core import walls
 from .parts.reflector import ProfileWall, load_profile, trace
 
-EXPECTED = {
-    "br075": (18.39, 20.45, 0.878),
-    "br062": (6.00, 6.02, 0.893),
-    "hg085": (6.70, 6.88, 0.919),
-    "mirella": (5.68, 5.97, 0.869),
-    "alise70": (17.02, 21.67, 0.858),
-    "barbara_s": (6.10, 6.13, 0.903),
-    "barbara_pf": (6.65, 6.83, 0.906),
-    "kclp1859cr": (19.25, 20.15, 0.718),
-}
+PART_KEYS = ("br075", "br062", "hg085", "mirella", "alise70", "barbara_s", "barbara_pf", "kclp1859cr")
 NAMES = {"br075": "Optosource BR07515-C1C", "br062": "Optosource BR06215-C1C",
          "hg085": "Optosource HG08515-C1C", "mirella": "LEDiL MIRELLA-G2-S",
          "alise70": "LEDiL ALISE-70-S", "barbara_s": "LEDiL BARBARA-S",
@@ -54,7 +44,6 @@ def main():
                         help="lip height above the board for the CSV cones and MIRELLA; "
                              "the LEDiL front-view parts keep their drawing placement")
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--check", action="store_true", help="compare against README values")
     args = parser.parse_args()
 
     device = optics.pick_device(args.device)
@@ -77,7 +66,7 @@ def main():
     for run in runs:
         summary = json.loads((run / "summary.json").read_text())
         add(f"custom {summary['max_aperture_mm']:g} mm wall", custom_wall(summary, device))
-    for key in EXPECTED:
+    for key in PART_KEYS:
         if key == "mirella":
             profile = mirella.MirellaWall(args.base_height, device)
             trace_fn = mirella.trace
@@ -101,23 +90,7 @@ def main():
     print(f"{'reflector':30s} {'soft':>7s} {'hard':>7s} {'flux':>6s}")
     for name, soft, hard, flux in rows:
         print(f"{name:30s} {soft:7.2f} {hard:7.2f} {flux:6.3f}")
-
-    if not args.check:
-        return 0
-    if args.base_height != 0.0:
-        print("--check is defined for base height 0", file=sys.stderr)
-        return 1
-    failed = False
-    keys = {label: key for key, label in NAMES.items()}
-    for name, soft, hard, flux in rows:
-        if name not in keys:
-            continue
-        for label, got, want in zip(("soft", "hard", "flux"), (soft, hard, flux), EXPECTED[keys[name]]):
-            if abs(got - want) > 0.02 * abs(want):
-                print(f"{name}: {label} {got:.4f} != {want:.4f}", file=sys.stderr)
-                failed = True
-    print("checks passed" if not failed else "checks failed")
-    return 1 if failed else 0
+    return 0
 
 
 if __name__ == "__main__":

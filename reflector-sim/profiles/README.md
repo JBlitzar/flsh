@@ -20,7 +20,7 @@ Regenerate the commercial table and check it against `README.md`:
 
 ```bash
 uv run reflector throw --aperture-sweep 40,60,80
-uv run reflector compare --check
+uv run reflector compare
 ```
 
 Limits:

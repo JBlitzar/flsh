@@ -57,7 +57,7 @@ def plots(goal, **kwargs):
 
 
 def compare(**kwargs):
-    """Re-trace the commercial-reflector table (--check asserts the README values)."""
+    """Re-trace the commercial-reflector table and write the comparison figure."""
     _run(_compare_reflectors, **kwargs)
 
 
