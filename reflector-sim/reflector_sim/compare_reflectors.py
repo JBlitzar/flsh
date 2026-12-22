@@ -59,8 +59,7 @@ def main():
     args = parser.parse_args()
 
     device = optics.pick_device(args.device)
-    root = ROOT
-    runs = sorted((root / "output" / "throw").glob("aperture_*"),
+    runs = sorted((ROOT / "output" / "throw").glob("aperture_*"),
                   key=lambda path: float(path.name.split("_")[1]))
     if not runs:
         print("run `uv run reflector throw --aperture-sweep 40,60,80` first",
@@ -98,13 +97,13 @@ def main():
             profile = khatod.KhatodWall(args.base_height, device)
             trace_fn, reflectance = khatod.trace, khatod.REFLECTANCE
         else:
-            z, r = load_profile(root / "profiles" / f"{key}.csv")
+            z, r = load_profile(ROOT / "profiles" / f"{key}.csv")
             profile = ProfileWall(z + args.base_height, r, name=key, device=device)
             trace_fn = trace
             reflectance = optics.material_reflectance(CONE_MATERIALS[key])
         add(NAMES[key], profile, trace_fn, reflectance)
 
-    folder = root / "output" / "comparison"
+    folder = ROOT / "output" / "comparison"
     folder.mkdir(parents=True, exist_ok=True)
     farfield.plot(states, folder / "distribution3d.png",
                   f"flsh emitters behind each reflector, {args.rays // 1000}k rays")

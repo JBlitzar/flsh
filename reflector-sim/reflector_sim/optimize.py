@@ -96,7 +96,6 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=Fals
     start_time = time.time()
     max_iterations = int(budget * (ray_count / seed_ray_count) * 4)  # rough estimate
 
-    # Bounds: depth, then all coefficients
     n = degree_int + 1
     bounds = [
         [5.0, depth_cap],  # depth
@@ -108,15 +107,12 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=Fals
                       options={'maxiter': max_iterations, 'ftol': 1e-8, 'gtol': 1e-8})
     opt_time = time.time() - start_time
 
-    n = degree_int + 1
     p_final = result.x
     if not np.all((p_final[1:] >= walls.MIN_RADIUS) & (p_final[1:] <= max_radius)):
         print(f"WARNING: Coefficients outside bounds: min={p_final[1:].min():.2f}, max={p_final[1:].max():.2f}")
         print(f" Using original seeds instead")
         p_final = seed.copy()
-        result.x = p_final
 
-    full_params = np.asarray(p_final).copy()
     row = p_final[1:1 + n]
     middle = p_final[1 + n:1 + 2 * n] if freeform else row
     diagonal = p_final[1 + 2 * n:1 + 3 * n] if freeform else row
@@ -147,7 +143,7 @@ def run(goal, degree_int, budget, max_aperture, ray_count, device, freeform=Fals
         'joint_score': -float(result.fun),
         'final_gradient_l2': float(np.linalg.norm(result.jac))
     }
-    return full_params, output
+    return p_final, output
 
 
 def run_with_validation(goal, degree_int, params, ray_count, device, freeform=False):

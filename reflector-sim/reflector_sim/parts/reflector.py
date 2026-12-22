@@ -197,7 +197,7 @@ def main():
     metrics = optics.metrics(state, weight)
     result = {"name": wall.name, "lip_height_mm": wall.lip_height, "depth_mm": wall.depth, **metrics}
     print(json.dumps(result, indent=1))
-    folder = Path(__file__).resolve().parents[2] / "output" / Path(args.profile).stem
+    folder = ROOT / "output" / Path(args.profile).stem
     folder.mkdir(parents=True, exist_ok=True)
     farfield.plot({wall.name: (state, weight)}, folder / "distribution3d.png", wall.name)
     if Path(args.profile).stem in CHECK_VIEWS:

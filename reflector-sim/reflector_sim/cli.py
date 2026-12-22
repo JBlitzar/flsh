@@ -1,4 +1,4 @@
-"""One CLI for everything: uv run reflector throw --max-aperture 80."""
+"""Command-line entry points, e.g. uv run reflector throw --max-aperture 80."""
 import subprocess
 import sys
 
@@ -96,7 +96,7 @@ def ledil_image(*parts, **kwargs):
 def mirella(drawing=None):
     """Re-check the MIRELLA profile against its mechanical drawing."""
     from .parts import mirella
-    _run(mirella, *( [drawing] if drawing else [] ))
+    _run(mirella, *([drawing] if drawing else []))
 
 
 def fetch_datasheets(**kwargs):
@@ -108,9 +108,8 @@ def fetch_datasheets(**kwargs):
 def test(*names):
     """Run tests/test_*.py scripts (all of them, or just the given stems)."""
     from . import ROOT
-    root = ROOT
-    targets = [root / f"tests/{n}.py" for n in names] if names else sorted(root.glob("tests/test_*.py"))
-    failed = [t.name for t in targets if subprocess.run([sys.executable, t], cwd=root).returncode]
+    targets = [ROOT / f"tests/{n}.py" for n in names] if names else sorted(ROOT.glob("tests/test_*.py"))
+    failed = [t.name for t in targets if subprocess.run([sys.executable, t], cwd=ROOT).returncode]
     if failed:
         sys.exit(f"failed: {', '.join(failed)}")
 

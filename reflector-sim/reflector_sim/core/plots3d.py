@@ -1,4 +1,4 @@
-"""3D figures for the flsh reflector optimization (companion to optimize.py / optics.py).
+"""3D figures for the flsh reflector optimization.
 
 Reads output/<goal>/summary.json (or output/<goal>/degree_<n>/summary.json with --degree) written by optimize.py,
 rebuilds the wall, and writes these files next to it:
@@ -242,7 +242,7 @@ def plot_degree_sweep(folder, path):
 # ---------------------------------------------------------------- entry points
 
 def make_plots(wall, depth, goal, folder, device, ray_count=400_000):
-    """all 3D figures for one wall; call this from optimize.py after the optimization if you prefer"""
+    """all 3D figures for one wall"""
     folder.mkdir(parents=True, exist_ok=True)
     plot_wall(wall, depth, folder / "wall3d.png", device)
     plot_rays(wall, depth, goal, folder / "rays3d.png", device)

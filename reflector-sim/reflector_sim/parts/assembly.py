@@ -101,3 +101,24 @@ def trace(assembly, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max
         if path is not None:
             path.append(tuple(v.clone() for v in state[:3]))
     return tuple(state), weight, path
+
+
+def trace_chunks(assembly, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max_bounces=8, keep=None):
+    """trace in CPU-sized chunks; keep(part) selects the rays whose weight survives the base plate"""
+    # small chunks only on CPU: on GPU they leave the device idle between launches
+    chunk_size = 16384 if rays[0].device.type == "cpu" else len(rays[0])
+    outputs = []
+    for start in range(0, len(rays[0]), chunk_size):
+        part = tuple(v[start:start + chunk_size] for v in rays)
+        state, weight, path = trace(assembly, part, reflectance, record, max_bounces)
+        if keep is not None:
+            weight = torch.where(keep(part), weight, torch.zeros_like(weight))
+        outputs.append((state, weight, path))
+    state = tuple(torch.cat([item[0][i] for item in outputs]) for i in range(6))
+    weight = torch.cat([item[1] for item in outputs])
+    path = None
+    if record:
+        count = max(len(item[2]) for item in outputs)
+        path = [tuple(torch.cat([item[2][min(i, len(item[2]) - 1)][axis] for item in outputs])
+                      for axis in range(3)) for i in range(count)]
+    return state, weight, path

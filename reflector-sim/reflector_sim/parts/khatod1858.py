@@ -19,7 +19,7 @@ import torch
 from .. import ROOT
 from ..core import farfield
 from ..core import optics
-from .assembly import Assembly, trace as trace_assembly
+from .assembly import Assembly, trace_chunks
 from .fetch_datasheets import SHEETS, digest
 
 DRAWING_URL = "https://www.khatod.com/downloads/documents/kclp1858cr_technical_datail.pdf"
@@ -68,22 +68,9 @@ class Khatod1858Wall(Assembly):
 
 
 def trace(wall, rays, reflectance=REFLECTANCE, record=False, max_bounces=8):
-    chunk_size = 16384 if rays[0].device.type == "cpu" else len(rays[0])
-    outputs = []
-    for chunk in range(0, len(rays[0]), chunk_size):
-        part = tuple(v[chunk:chunk + chunk_size] for v in rays)
-        state, weight, path = trace_assembly(wall, part, reflectance, record, max_bounces)
-        # the base plate is opaque outside the Ø16.93 hole aligned with the secondary
-        inside = torch.hypot(part[0], part[1]) <= HOLE_R
-        outputs.append((state, torch.where(inside, weight, torch.zeros_like(weight)), path))
-    state = tuple(torch.cat([item[0][i] for item in outputs]) for i in range(6))
-    weight = torch.cat([item[1] for item in outputs])
-    path = None
-    if record:
-        count = max(len(item[2]) for item in outputs)
-        path = [tuple(torch.cat([item[2][min(i, len(item[2]) - 1)][axis] for item in outputs])
-                      for axis in range(3)) for i in range(count)]
-    return state, weight, path
+    # the base plate is opaque outside the Ø16.93 hole aligned with the secondary
+    return trace_chunks(wall, rays, reflectance, record, max_bounces,
+                        lambda part: torch.hypot(part[0], part[1]) <= HOLE_R)
 
 
 def check_drawing(drawing, folder):

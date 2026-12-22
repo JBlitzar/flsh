@@ -1,6 +1,6 @@
 """Far-field maps, azimuthally averaged profiles, and central-beam throw scores.
 
-Each reflector's own script renders itself with `plot({label: (state, weight)}, path, title)`;
+Each part module writes its own figure by calling `plot({label: (state, weight)}, path, title)`;
 `compare_reflectors.py` passes every modeled reflector at once.
 """
 import math

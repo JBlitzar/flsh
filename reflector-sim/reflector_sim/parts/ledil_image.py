@@ -146,8 +146,6 @@ def _extract(part):
     # scan the wall below the committed start row; the bottom plane is the longest run that is
     # centered on the axis (text underlines and off-axis dimension lines are centered elsewhere)
     scan_from = spec["scan_from_row"] - y0
-    first = np.where(crop[scan_from:].any(axis=0), crop[scan_from:].argmax(axis=0), -1).astype(float)
-    first = np.where(first >= 0, first + scan_from, -1)
 
     def on_axis_run(row_runs):
         if not len(row_runs):
@@ -165,8 +163,8 @@ def _extract(part):
     for a0, a1 in spec.get("mask_rows", []):
         valid[max(0, a0 - y0 - 3):a1 - y0 + 4] = False
     masked = crop[scan_from:] & valid[scan_from:, None]
-    # the optical surface is the inside line of the drawn wall band: take the END of the first
-    # dark run per column (the band's cavity-side edge), not its start (the outer silhouette)
+    # the optical surface is the cavity-side edge of the drawn wall band, so take the end of the
+    # first dark run per column rather than its start (the outer silhouette)
     first = np.full(crop.shape[1], -1.0)
     for c in range(crop.shape[1]):
         column = masked[:, c]
@@ -261,9 +259,9 @@ def run(part, rays_count=400_000, device_name="auto"):
                         "dimensioned lip diameter and cross-checked against the dimensioned height",
                         f"smooth revolved surface; {spec['material']} wall at {reflectance:.0%} reflectance"],
         "nominal": {key: float(value) for key, value in nominal.items()},
-        "wall_offset_sweep": {f"{offset:.1f} mm": {k: float(v) for k, v in _measure(part, offset, base, rays, device).items()}
+        "wall_offset_sweep": {f"{offset:.1f} mm": _measure(part, offset, base, rays, device)
                               for offset in OFFSETS_MM if offset < profile(part)[1].min()},
-        "base_height_sweep": {f"{base + shift:.2f} mm": {k: float(v) for k, v in _measure(part, 0.0, base + shift, rays, device).items()}
+        "base_height_sweep": {f"{base + shift:.2f} mm": _measure(part, 0.0, base + shift, rays, device)
                               for shift in (-1.0, 1.0) if base + shift >= 0},
     }
     (folder / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
