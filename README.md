@@ -168,19 +168,21 @@ Okay, so you want to actually build this thing.
 
 ## On safety / potential mods
 
-It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. The thermal management included is not optional! If you're going to use it to vaporize/burn stuff, don't do it from above because then the gunk will get on the LEDs (you can clean it with isopropanol though)
+It has come to my attention that 16W of light energy and 14W of heat energy are no joke! Don't put stuff super close to the emitters. The thermal management included is not optional! If you're going to use it to vaporize/burn stuff, don't do it from above or below because then gunk will get on the LEDs[^ledhealth] (you can clean it with isopropanol though)
+
+[^ledhealth]: gunk on the LEDs looks bad, smells bad, is bad for the LEDs, and reduces optical output
 
 Also you probably shouldn't leave it running for more than a few minutes continuously. Or, I mean, just turn it off when the heatsink gets too hot to touch.
 
-I have no battery protection or charging circuit lol. Don't run it if multimeter says voltage too low. And uh take out the batteries (untape them) and charge them individually to recharge! Estimated ~1h battery life for 5000mah batteries, but you are going to be using this thing for seconds at a time.
+You should really know what you're doing wrt the lithium batteries. If you're not experienced with them, either don't do this or go learn.
 
 Update: With this new experimental charging method I came up with, you no longer have to untape your batteries to charge them. Set your bench to 8.4V/2A and clip the bench leads straight into the female XT60!
 
-Practice standard liion safety measures. The two previous statements are probably not widely considered to be compliant.
+Practice standard liion safety measures.
 
 This enclosure is not ruggedized. The electronics are exposed. It's pretty obvious, but it can't go in the rain.
 
-You could probably order a cheap 5A 2S BMS module and wire it up if you wanted. The user-facing topology I give to you is pretty simple.
+You could probably order a cheap 5A 2S BMS module and wire it up if you wanted for peace of mind. The user-facing topology I give to you is pretty simple.
 
 Keep the XT60 disconnected when you store it.
 
@@ -220,9 +222,17 @@ Don't just take it from me! See what people are saying about flsh:
 
 ## Experimental computational optics
 
-[reflector-sim](reflector-sim/) is as a small gpu-accelerated 3d monte-carlo raytracer for newton-hillclimbing custom reflector profiles. It also extracts wall profiles from manufacturer drawings (khatod, ledil, optosource) and traces those commercial parts. The build uses a mirella optic today, but per the sim, we can do a lot better: an 80 mm custom wall scores ~4.5x mirella on soft throw (26 vs 5.7), so if you want more throw than the stock optic gives you, this is the tool that says how much is on the table and what the wall looks like. 80mm (and past 80mm) is kind of bulky though. According to sim, the best off-the-shelf reflector is the Khatod [KCLP1859CR](https://www.digikey.com/en/products/detail/khatod-north-america-llc/KCLP1859CR/5805785), which is readily available on digikey for $7[^b2boptics]. [ALISE-70-S](https://www.digikey.com/en/products/detail/ledil/c16903-alise-70-s/14123658) is also a top contender comparable to kclp available on digikey for just $2.65.
+[reflector-sim](reflector-sim/) is as a small gpu-accelerated 3d monte-carlo raytracer for newton-hillclimbing custom reflector profiles. 
 
-[^b2boptics]: Unlike it's close runner-up the BR07515-C1C-BV18, which can only be bought through OEM channels from 乔光Optosource, and is both out of stock and MOQ 500 according to Yuki from sales.
+The build uses a mirella optic today, but per the sim, we can do a lot better: an 80 mm custom wall scores ~4.5x mirella on soft throw (26 vs 5.7), so if you want more throw than the stock optic gives you, this is the tool that says how much is on the table and what the wall looks like. 80mm+ is kind of bulky and impractical to mount though. 
+
+What I did is I scraped all of the reflector listings off of digikey and mouser, selected some promising ones, mined the geometry from the datasheet PDF splines[^splines] to extract wall profiles, and then ran them through the very same raytracer to evaluate throw. 
+
+[^splines]: It was raster in some cases, but you get the point. 
+
+According to sim, the best off-the-shelf reflector is the Khatod [KCLP1859CR](https://www.digikey.com/en/products/detail/khatod-north-america-llc/KCLP1859CR/5805785), which is readily available on digikey for $7[^b2boptics]. It gets a gain coefficient of 20, which is indeed pretty close to 26. [ALISE-70-S](https://octopart.com/search?currency=USD&specs=0&full_query=C16903_ALISE-70-S+&q=C16903_ALISE-70-S&nq=C16903_ALISE-70-S&s=1&inference=1&query_type=MPN) is also a top contender (gain of 17) comparable to kclp available for purchase for just $2.65.
+
+[^b2boptics]: Unlike its close runner-up, the BR07515-C1C-BV18, which can only be bought through OEM channels from 乔光Optosource. When I wrote to them, they responded, "Thanks for your enquiry. I am Yuki, sales of Optosource. We checked this item in our system was out of stock. Normally the MOQ for our reflector will be 500pcs. If the qty is under MOQ, there will be a high setup cost for it. / Is possible to use another similar 75mm reflector to instead of it? \[all sic of course\]" So I guess it's decided. Yuki from sales says that it's simultaneously out of stock and MOQ 500. Yuki was also right about the other thing in the end. It was possible, in the end, to use another similar reflector to instead of it.
 
 ![Far-field comparison of custom and commercial reflectors](reflector-sim/output/comparison/distribution3d.png)
 
