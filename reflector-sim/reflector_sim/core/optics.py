@@ -9,11 +9,11 @@ Coordinates: mm, z = 0 is the board top, the wall is r = R(z, phi) for 0 <= z <=
 """
 import json
 import math
-from pathlib import Path
 
 import numpy as np
 import torch
 
+from .. import ROOT
 from . import fast_hit
 
 DOME_RADIUS = 1.8
@@ -24,11 +24,13 @@ PITCH = 5.0
 LED_XY = np.array([(i * PITCH, j * PITCH) for j in (-1, 0, 1) for i in (-1, 0, 1)])
 THROW_CONE_DEG = 1.5
 SPOT_DISTANCE, SPOT_RADIUS = 75.0, 10.0
-_pattern = json.loads((Path(__file__).resolve().parents[2] / "datasheet" / "radiation_pattern.json").read_text())
+_pattern = json.loads((ROOT / "datasheet" / "radiation_pattern.json").read_text())
 PATTERN_ANGLE = np.radians(_pattern["angle_deg"])
 PATTERN_INTENSITY = np.array(_pattern["relative_intensity"])
 _theta = np.linspace(0, np.pi / 2, 4001)
-FLUX_PER_PEAK = np.trapezoid(np.interp(_theta, PATTERN_ANGLE, PATTERN_INTENSITY) * 2 * np.pi * np.sin(_theta), _theta)
+_intensity = np.interp(_theta, PATTERN_ANGLE, PATTERN_INTENSITY)
+FLUX_PER_PEAK = np.trapezoid(_intensity * 2 * np.pi * np.sin(_theta), _theta)
+_PATTERN_CDF = np.cumsum(_intensity * np.sin(_theta))
 
 
 def pick_device(name="auto"):
@@ -43,8 +45,7 @@ def sample_rays(count, seed, device, quasi=True, source="uniform", led_xy=LED_XY
     u = (torch.quasirandom.SobolEngine(5, scramble=True, seed=seed).draw(count, dtype=torch.float64).numpy()
          if quasi else np.random.default_rng(seed).random((count, 5)))
     center = led_xy[np.minimum((u[:, 0] * len(led_xy)).astype(int), len(led_xy) - 1)]
-    cumulative = np.cumsum(np.interp(_theta, PATTERN_ANGLE, PATTERN_INTENSITY) * np.sin(_theta))
-    theta = np.interp(u[:, 3] * cumulative[-1], cumulative, _theta)
+    theta = np.interp(u[:, 3] * _PATTERN_CDF[-1], _PATTERN_CDF, _theta)
     azimuth = 2 * np.pi * u[:, 4]
     d = np.stack([np.sin(theta) * np.cos(azimuth), np.sin(theta) * np.sin(azimuth), np.cos(theta)], axis=1)
     if source == "uniform":

@@ -8,11 +8,11 @@ usage: uv run reflector mesh throw|spot|both [--thickness 1.5] [--rows 128] [--s
 """
 import argparse
 import json
-from pathlib import Path
 
 import numpy as np
 import torch
 
+from . import ROOT
 from .core import plots3d
 
 
@@ -116,7 +116,7 @@ def main():
     args = parser.parse_args()
     goals = ("throw", "spot") if args.goal == "both" else (args.goal,)
     for goal in goals:
-        mesh_goal(goal, Path(__file__).resolve().parents[1] / "output", args.thickness, args.rows, args.segments)
+        mesh_goal(goal, ROOT / "output", args.thickness, args.rows, args.segments)
 
 
 if __name__ == "__main__":

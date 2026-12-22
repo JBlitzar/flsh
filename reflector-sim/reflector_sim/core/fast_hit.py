@@ -71,9 +71,13 @@ def find_hit(wall, ox, oy, oz, tx, ty, samples=64, refine=8):
     global _library
     if _library is None:
         _library = torch.mps.compile_shader(SOURCE)
-    table = wall.coefficient_table().detach().float().contiguous()
+    table = getattr(wall, "_coefficient_table", None)
+    if table is None:
+        table = wall.coefficient_table().detach().float().contiguous()
+        wall._coefficient_table = table
     count = table.shape[1]
-    assert count <= MAX_COEFFICIENTS, "raise MAX_COEFFICIENTS for higher polynomial degrees"
+    if count > MAX_COEFFICIENTS:
+        raise ValueError(f"polynomial degree needs {count} coefficients; raise MAX_COEFFICIENTS")
     z_out, hit_out = torch.empty_like(ox), torch.empty_like(ox)
     depth = float(wall.depth.detach()) if torch.is_tensor(wall.depth) else wall.depth
     _library.find_hit(ox.contiguous(), oy.contiguous(), oz.contiguous(), tx.contiguous(), ty.contiguous(), table.flatten(),

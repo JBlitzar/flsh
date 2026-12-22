@@ -1,6 +1,5 @@
 """KCLP1859CR primary and secondary reflectors from drawing section B-B."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 
@@ -12,13 +11,14 @@ import numpy as np
 import pymupdf
 import torch
 
+from .. import ROOT
 from ..core import farfield
 from ..core import optics
 from .assembly import Assembly, trace as trace_assembly
+from .fetch_datasheets import SHEETS, digest
 
-ROOT = Path(__file__).resolve().parents[2]
 DRAWING_URL = "https://www.khatod.com/downloads/documents/kclp1859cr_technical_datail.pdf"
-DRAWING_HASH = "7a4f5d0cc16a356898f6749c5a7caf3a2561aaacac87f4a57908fd29f0e41c7d"
+DRAWING_HASH = SHEETS["kclp1859cr.pdf"][1]
 AXIS = 174.168
 TOP, BASE = 168.131, 229.386
 MM_PER_POINT = 61.85 / (BASE - TOP)
@@ -58,9 +58,11 @@ class KhatodWall(Assembly):
 
 
 def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max_bounces=8):
+    # small chunks only on CPU: on GPU they leave the device idle between launches
+    chunk_size = 16384 if rays[0].device.type == "cpu" else len(rays[0])
     outputs = []
-    for chunk in range(0, len(rays[0]), 16384):
-        part = tuple(v[chunk:chunk + 16384] for v in rays)
+    for chunk in range(0, len(rays[0]), chunk_size):
+        part = tuple(v[chunk:chunk + chunk_size] for v in rays)
         state, weight, path = trace_assembly(wall, part, reflectance, record, max_bounces)
         if wall.base_height > 0:
             rise = (wall.base_height - part[2]).clamp(min=0) / part[5].clamp(min=1e-8)
@@ -78,7 +80,7 @@ def trace(wall, rays, reflectance=optics.FOIL_REFLECTANCE, record=False, max_bou
 
 
 def check_drawing(drawing, folder):
-    if hashlib.sha256(drawing.read_bytes()).hexdigest() != DRAWING_HASH:
+    if digest(drawing) != DRAWING_HASH:
         raise ValueError("KCLP1859CR drawing hash mismatch")
     page = pymupdf.open(drawing)[0]
     curves = [np.array([[p.x, p.y] for p in item[1:]]) for d in page.get_drawings()

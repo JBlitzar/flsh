@@ -5,10 +5,10 @@ Run the throw optimizer first so output/throw/aperture_*/summary.json exists.
 import argparse
 import json
 import sys
-from pathlib import Path
 
 import torch
 
+from . import ROOT
 from .core import farfield
 from .parts import khatod
 from .parts import ledil
@@ -47,7 +47,7 @@ def main():
     args = parser.parse_args()
 
     device = optics.pick_device(args.device)
-    root = Path(__file__).resolve().parents[1]
+    root = ROOT
     runs = sorted((root / "output" / "throw").glob("aperture_*"),
                   key=lambda path: float(path.name.split("_")[1]))
     if not runs:

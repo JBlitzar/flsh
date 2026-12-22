@@ -48,6 +48,11 @@ SHEETS = {
         "https://www.ledil.com/data/prod/Alise/16903/16903-ds.pdf",
         "f10e078945312a3dc94e400c93968d7d4792f14275b93a3cf3f963be45cc039a",
     ),
+    "mirella_mechanical.pdf": (
+        "https://www.ledil.com/data/prod/Mirella/15558/"
+        "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf",
+        "60f525d105035fcf56dcb1f38f28fc93c8833355fc9f7ac7393abb7654a12c63",
+    ),
 }
 
 

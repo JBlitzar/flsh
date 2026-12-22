@@ -8,7 +8,6 @@ the snap feet reach 1.03 mm below it. The Ø17.6 mm bottom lip sits 0.90 mm abov
 usage: uv run reflector mirella [drawing.pdf]   # re-checks the vertex table, writes output/mirella/profile_check.png
 """
 import sys
-from pathlib import Path
 
 import matplotlib
 
@@ -16,12 +15,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from .. import ROOT
 from ..core import farfield
 from ..core import optics
 from .reflector import ProfileWall, reflective_profile, trace
 
 DRAWING_URL = ("https://www.ledil.com/data/prod/Mirella/15558/"
                "F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf")
+DEFAULT_DRAWING = ROOT / "datasheets" / "mirella_mechanical.pdf"
 POINT_MM = 25.4 / 72
 AXIS_X_PT = 921.35
 DATUM_Y_PT = 457.89
@@ -70,7 +71,7 @@ def check_drawing(pdf_path):
             print(f"band {a} -> {b}: {'one straight line' if len(matches) == 1 else f'{len(matches)} matches'}")
     x0, y0, x1, y1 = SECTION_BOX_PT
     pixmap = page.get_pixmap(clip=fitz.Rect(*SECTION_BOX_PT), dpi=600)
-    folder = Path(__file__).resolve().parents[2] / "output" / "mirella"
+    folder = ROOT / "output" / "mirella"
     folder.mkdir(parents=True, exist_ok=True)
     pixmap.save(folder / "section.png")
     figure, axis = plt.subplots(figsize=(9, 5))
@@ -88,14 +89,14 @@ def check_drawing(pdf_path):
 
 
 def main():
-    check_drawing(sys.argv[1] if len(sys.argv) > 1 else "/tmp/mirella/mech2.pdf")
+    check_drawing(sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DRAWING)
     for height, radius in zip(*profile()):
         print(f"z={height:6.3f} mm  r={radius:6.3f} mm")
     print(f"feet {FEET_HEIGHT:.3f} mm below datum, recess radius {RECESS_RADIUS:.3f} mm")
     device = optics.pick_device()
     state, weight, _ = trace(MirellaWall(0, device), optics.sample_rays(400_000, 101, device))
     farfield.plot({"MIRELLA-G2-S": (state, weight)},
-                  Path(__file__).resolve().parents[2] / "output" / "mirella" / "distribution3d.png",
+                  ROOT / "output" / "mirella" / "distribution3d.png",
                   "flsh emitters behind MIRELLA-G2-S, 400k rays")
 
 

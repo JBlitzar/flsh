@@ -8,11 +8,11 @@ and the summary sweeps a radial wall offset to bracket the remaining uncertainty
 
 usage: uv run reflector ledil [part ...]   # writes output/<part>/profile_check.png, profile.csv, summary.json
 """
+import functools
 import hashlib
 import io
 import json
 import sys
-from pathlib import Path
 
 import matplotlib
 
@@ -22,11 +22,11 @@ import numpy as np
 import pymupdf as fitz
 import torch
 
+from .. import ROOT
 from ..core import farfield
 from ..core import optics
 from . import reflector
 
-ROOT = Path(__file__).resolve().parents[2]
 POINT_MM = 25.4 / 72
 PARTS = {
     "alise70": {
@@ -72,6 +72,7 @@ def _segments(page, index):
     return np.array([(item[1].x, item[1].y) for item in items] + [(items[-1][2].x, items[-1][2].y)])
 
 
+@functools.lru_cache(maxsize=None)
 def _drawing(part):
     spec = PARTS[part]
     path = ROOT / "datasheets" / spec["file"]
@@ -80,6 +81,7 @@ def _drawing(part):
     return fitz.open(path)[0]
 
 
+@functools.lru_cache(maxsize=None)
 def profile(part):
     """(height above the emitter plane, radius) of the drawn wall in mm, bottom to top"""
     spec = PARTS[part]
