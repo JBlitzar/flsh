@@ -1,0 +1,11 @@
+{
+ "throw_gain": 1.0297810767066162,
+ "soft_throw_gain": 1.0097050666809082,
+ "flux_within_5deg": 0.007135,
+ "flux_within_10deg": 0.02834,
+ "spot_fraction": 0.3675265234375,
+ "soft_spot_fraction": 0.3635942041873932,
+ "flux_out": 0.913822265625,
+ "validation_score": 0.36364561319351196,
+ "validation_flux_out": 0.913840078125
+}

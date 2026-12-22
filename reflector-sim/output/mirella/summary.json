@@ -1,0 +1,29 @@
+{
+ "part": "LEDiL F15558_MIRELLA-G2-S",
+ "rays": 400000,
+ "seed": 101,
+ "device": "mps",
+ "material": "metallized polymer",
+ "reflectance": 0.88,
+ "drawing": "https://www.ledil.com/data/prod/Mirella/15558/F15558_MIRELLA-G2-S_001_MechanicalDrawing_002.pdf",
+ "drawing_sha256": "60f525d105035fcf56dcb1f38f28fc93c8833355fc9f7ac7393abb7654a12c63",
+ "aperture_mm": 17.6,
+ "base_height_mm": 0.0,
+ "lip_height_mm": 0.8995833333333373,
+ "base_positioning": "the drawing datum (base ring bottom) is taken at PCB level; the \u00d817.6 mm lip sits 0.90 mm above it",
+ "profile_kind": "revolved section A-A wall; five straight conical bands",
+ "assumptions": [
+  "the recess and snap feet below the lip are not modeled",
+  "smooth revolved surface; metallized polymer wall at 88% reflectance"
+ ],
+ "nominal": {
+  "throw_gain": 6.14982128937315,
+  "soft_throw_gain": 5.846868515014648,
+  "flux_within_5deg": 0.03645289794921875,
+  "flux_within_10deg": 0.122509111328125,
+  "spot_fraction": 0.076897001953125,
+  "soft_spot_fraction": 0.07732914388179779,
+  "flux_out": 0.88525546875,
+  "fwhm_deg": 27.90628479190711
+ }
+}

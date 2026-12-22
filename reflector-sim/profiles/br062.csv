@@ -1,0 +1,5 @@
+# source: Optosource BR06215-C1C datasheet p4; approximated as a straight cone
+# 62 mm OD and 44.53 mm drawing height (Lumotrix lists 42.6 mm)
+z,r
+0,9.6
+44.53,31.0
