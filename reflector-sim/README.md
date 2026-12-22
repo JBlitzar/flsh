@@ -54,6 +54,7 @@ The code lives in `reflector_sim/core/` (tracer, wall models, optimizer objectiv
 
 - **Model**: each LED is an R1.8 mm silicone dome emitting the datasheet pattern (`datasheet/radiation_pattern.json`). Foil reflects 85%; light sent back toward the board is lost; rays drop after 4 bounces. The tracer is vectorized PyTorch (26 ms per 200k-ray evaluation on MPS), with a fused Metal kernel hit search for the freeform wall.
 - **Optimization**: the wall is a degree-6 Bernstein profile `r(z)` revolved about the axis (optionally three profiles blended with cos 4φ/cos 8φ for `--freeform`), optimized with L-BFGS-B from exact conic seeds (paraboloid for throw, ellipsoid/edge-ray for spot). Depth is an optimizer variable; `--max-aperture` is the only size constraint the user sets. Fixed Sobol seeds make every run reproducible; validation uses fresh rays.
+  - It was found that freeform produced basically radial profiles anyways, so it's not really that useful.
 - **Commercial parts**: `khatod.py`, `ledil.py`, `mirella.py` and `reflector.py` extract wall profiles from manufacturer drawings and trace them with the same model. Digitization method and its limits are in `profiles/README.md`. The drawings themselves are gitignored; `fetch_datasheets.py` downloads and hash-checks them.
 - **Results**: each run writes `output/<goal>/summary.json`, `validation.json`, and figures; `mesh.py` turns a summary into a printable STL. Current best at 80 mm: throw 25.80 soft / 34.44 hard / 0.834 flux at 98 mm deep; spot 36.4% within ±10 mm at 75 mm / 37.65 mm deep.
 
